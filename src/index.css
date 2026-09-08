@@ -1,0 +1,379 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bucket-light: #f9fafb;
+}
+
+.dark {
+  --bucket-light: #374151;
+}
+
+.panel {
+  width: 100%;
+  max-width: 512px;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.dark .panel {
+  background: #1f2937;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dark .panel-header {
+  border-bottom-color: #374151;
+}
+
+.panel-body {
+  padding: 16px 20px;
+}
+
+.bucket {
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+  min-height: 240px;
+  padding: 24px 16px 16px;
+  border-radius: 18px;
+
+  background: var(--bucket-light);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  margin: 0 auto;
+}
+
+.bucket:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.bucket:active {
+  transform: scale(0.98);
+}
+
+.bucket-container {
+  position: relative;
+  width: 140px;
+  height: 120px;
+  margin-bottom: 8px;
+}
+
+/* Rim: curved handle on top + solid bar */
+.bucket-rim {
+  position: absolute;
+  top: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 140px;
+  height: 28px;
+
+  background: var(--bucket-color);
+
+  border-radius: 50% 50% 0 0;
+
+  box-shadow:
+    inset 0 5px 0 rgba(255,255,255,0.25),
+    inset 0 -3px 0 rgba(0,0,0,0.10);
+
+  z-index: 2;
+}
+
+/* Bucket body: cup shape */
+.bucket-body {
+  position: absolute;
+
+  bottom: 0;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 130px;
+  height: 95px;
+
+  background: var(--bucket-color);
+
+  border-radius: 8px 8px 40px 40px;
+
+  box-shadow:
+    inset 0 6px 0 rgba(255,255,255,0.25),
+    inset 0 -8px 0 rgba(0,0,0,0.10),
+    0 6px 14px rgba(0,0,0,0.12);
+}
+
+/* Left highlight sheen */
+.bucket-highlight {
+  position: absolute;
+
+  top: 12px;
+  left: 14px;
+
+  width: 22px;
+  height: 70px;
+
+  background: rgba(255,255,255,0.2);
+
+  border-radius: 12px 2px 2px 12px;
+
+  z-index: 3;
+}
+
+/* Right shadow edge */
+.bucket-shadow {
+  position: absolute;
+
+  top: 12px;
+  right: 14px;
+
+  width: 18px;
+  height: 65px;
+
+  background: rgba(0,0,0,0.08);
+
+  border-radius: 2px 12px 12px 2px;
+
+  z-index: 3;
+}
+
+/* Emoji inside bucket */
+.bucket-item {
+  position: absolute;
+  z-index: 4;
+
+  top: 22px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: 48px;
+
+  width: 90px;
+  height: 60px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bucket-handle {
+  position: absolute;
+
+  top: 14px;
+
+  width: 16px;
+  height: 34px;
+
+  border: 3.5px solid #4b5563;
+  background: transparent;
+
+  z-index: 1;
+}
+
+.dark .bucket-handle {
+  border-color: #9ca3af;
+}
+
+.bucket-handle.left {
+  left: -12px;
+  border-radius: 8px 0 0 8px;
+}
+
+.bucket-handle.right {
+  right: -12px;
+  border-radius: 0 8px 8px 0;
+}
+
+.bucket h3 {
+  margin: 6px 0 4px;
+
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  color: inherit;
+}
+
+.dark .bucket h3 {
+  color: #f3f4f6;
+}
+
+.bucket-amount {
+  color: color-mix(in srgb, var(--bucket-color), #000 45%);
+
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dark .bucket-amount {
+  color: color-mix(in srgb, var(--bucket-color), #fff 55%);
+}
+
+.bucket-count {
+  margin-top: 3px;
+
+  font-size: 13px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.dark .bucket-count {
+  color: #9ca3af;
+}
+
+.bucket-cart .bucket-cart-image-container {
+  position: relative;
+  width: 140px;
+  height: 130px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bucket-light);
+  border-radius: 14px;
+}
+
+.bucket-cart-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.12));
+}
+
+.bucket-transport .bucket-transport-image-container {
+  position: relative;
+  width: 140px;
+  height: 130px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bucket-light);
+  border-radius: 14px;
+}
+
+.bucket-transport-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.12));
+}
+
+.bucket-food .bucket-food-image-container {
+  position: relative;
+  width: 140px;
+  height: 130px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bucket-light);
+  border-radius: 14px;
+}
+
+.bucket-food-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.12));
+}
+
+.bucket-income .bucket-income-image-container {
+  position: relative;
+  width: 140px;
+  height: 130px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-radius: 14px;
+}
+
+.bucket-income-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.12));
+}
+
+.bucket-entertainment .bucket-entertainment-image-container {
+  position: relative;
+  width: 140px;
+  height: 130px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bucket-light);
+  border-radius: 14px;
+}
+
+.bucket-entertainment-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.12));
+}
+
+.bucket-bills .bucket-bills-image-container {
+  position: relative;
+  width: 140px;
+  height: 130px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bucket-light);
+  border-radius: 14px;
+}
+
+.bucket-bills-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.12));
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.20);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
