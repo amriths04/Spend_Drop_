@@ -1,6 +1,17 @@
 import * as XLSX from 'xlsx';
 import type { ColumnMapping, Transaction } from '../types';
 
+// Sentinel error so callers can detect password-protected files
+export class PasswordRequiredError extends Error {
+  constructor() {
+    super('File is password-protected');
+    this.name = 'PasswordRequiredError';
+  }
+}
+
+const PASSWORD_PROTECTED_ERROR = 'This file is password-protected. Enter its password above and upload it again.';
+const UNSUPPORTED_ENCRYPTION_ERROR = 'This file uses an encryption format that cannot be opened here. Save an unprotected copy or export it as CSV, then upload that copy.';
+
 export interface ParsedSheet {
   headers: string[];
   rows: Record<string, unknown>[];
@@ -20,20 +31,69 @@ export interface ParseResult {
   totalRows: number;
 }
 
-export function parseFile(file: File): Promise<{ sheet: ParsedSheet; data: ArrayBuffer }> {
+export function parseFile(file: File, password?: string): Promise<{ sheet: ParsedSheet; data: ArrayBuffer }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
+      const fileData = e.target?.result;
+      if (!(fileData instanceof ArrayBuffer)) {
+        reject(new Error('Failed to read file'));
+        return;
+      }
+
+      let data = fileData;
       try {
-        const data = new Uint8Array(e.target!.result as ArrayBuffer);
-        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+        let workbook: XLSX.WorkBook;
+        try {
+          workbook = XLSX.read(new Uint8Array(data), {
+            type: 'array',
+            cellDates: true,
+          });
+        } catch (err) {
+          const message = (err as Error).message;
+          const encrypted = /password-protected|encrypted/i.test(message);
+
+          if (!password && encrypted) {
+            throw new Error(PASSWORD_PROTECTED_ERROR);
+          }
+
+          if (password && encrypted) {
+            try {
+              workbook = XLSX.read(new Uint8Array(data), {
+                type: 'array',
+                cellDates: true,
+                password,
+              });
+              data = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+            } catch {
+              if (!file.name.toLowerCase().endsWith('.xlsx')) {
+                throw new Error(UNSUPPORTED_ENCRYPTION_ERROR);
+              }
+
+              try {
+                const { default: XlsxPopulate } = await import('xlsx-populate/browser/xlsx-populate.js');
+                const protectedWorkbook = await XlsxPopulate.fromDataAsync(data, { password });
+                data = await protectedWorkbook.outputAsync({ type: 'arraybuffer' }) as ArrayBuffer;
+                workbook = XLSX.read(new Uint8Array(data), { type: 'array', cellDates: true });
+              } catch {
+                throw new Error('Could not open this file with that password. Check the password; if it is correct, the file may use an unsupported encryption format.');
+              }
+            }
+          } else {
+            throw err;
+          }
+        }
+
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
         const headers = jsonData.length > 0 ? Object.keys(jsonData[0]) : [];
-        resolve({ sheet: { headers, rows: jsonData, sheetName }, data: e.target!.result as ArrayBuffer });
+        resolve({ sheet: { headers, rows: jsonData, sheetName }, data });
       } catch (err) {
-        reject(new Error(`Failed to parse file: ${(err as Error).message}`));
+        const message = (err as Error).message;
+        reject(message === PASSWORD_PROTECTED_ERROR || message === UNSUPPORTED_ENCRYPTION_ERROR || message.startsWith('Could not open this file')
+          ? new Error(message)
+          : new Error(`Failed to parse file: ${message}`));
       }
     };
     reader.onerror = () => reject(new Error('Failed to read file'));
