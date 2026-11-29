@@ -111,7 +111,8 @@ export function BucketsView({
     setShowBucketModal(true);
   };
 
-  const handleEdit = (bucket: Bucket) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _handleEdit = (bucket: Bucket) => {
     setEditingId(bucket.id);
     setName(bucket.name);
     setEmoji(bucket.emoji);
@@ -140,7 +141,8 @@ export function BucketsView({
     closeModal();
   };
 
-  const handleDelete = async (id: string) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _handleDelete = async (id: string) => {
     const count = transactions.filter(t => t.bucketId === id).length;
     if (count > 0 && !confirm(`This bucket has ${count} transactions. They will become uncategorized. Continue?`)) {
       return;
@@ -225,8 +227,30 @@ export function BucketsView({
               <span className="text-sm text-gray-500 dark:text-gray-400">({buckets.length})</span>
             </div>
             <div className="flex gap-2">
-              <Button size="sm" variant="danger" onClick={handleClearBuckets}>Clear All</Button>
-              <Button size="sm" onClick={() => setShowPresets(true)}>Apply Preset</Button>
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={handleClearBuckets}
+                leftIcon={
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                }
+              >
+                Clear All
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setShowPresets(true)}
+                leftIcon={
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                }
+              >
+                Apply Preset
+              </Button>
             </div>
           </div>
 
@@ -240,6 +264,10 @@ export function BucketsView({
                 <DroppableBucketCard key={bucket.id} bucket={bucket}>
                   <div className="rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow overflow-hidden bg-white dark:bg-gray-800">
                   <div className="relative">
+                    <div className="absolute top-2 right-2 flex gap-1 z-10">
+                      <button onClick={() => _handleEdit(bucket)} className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Edit</button>
+                      <button onClick={() => _handleDelete(bucket.id)} className="text-xs text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-200">Delete</button>
+                    </div>
                     <BucketCard
                       name={bucket.name}
                       emoji={bucket.emoji}

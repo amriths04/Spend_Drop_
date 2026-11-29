@@ -26,23 +26,23 @@ export function SpendingOverview({
 
   return (
     <div className="relative min-h-screen overflow-x-hidden
-      bg-gradient-to-br from-slate-50 via-purple-50 to-slate-100
-      dark:from-slate-950 dark:via-purple-950 dark:to-slate-900
+      bg-gradient-to-br from-white via-blue-100/85 to-sky-100
+      dark:from-slate-950 dark:via-blue-950 dark:to-slate-900
       p-6">
 
       {/* Background glow effects */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-purple-600/20 blur-3xl dark:bg-purple-600/20" />
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/20" />
 
-      <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-500/10" />
+      <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl dark:bg-indigo-500/15" />
 
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-pink-500/10 blur-3xl dark:bg-pink-500/10" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl dark:bg-sky-500/10" />
 
       {/* Content */}
       <div className="relative z-10 space-y-6">
 
         {/* Header */}
         <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-purple-600 dark:text-purple-300">
+          <p className="text-sm font-medium uppercase tracking-wider text-blue-600 dark:text-blue-300">
             Financial Overview
           </p>
 
@@ -59,7 +59,7 @@ export function SpendingOverview({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
           {/* Total Debit */}
-          <div className="group relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
+          <div className="group relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
 
             <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-red-500/10 blur-2xl transition-all group-hover:bg-red-500/20 dark:bg-red-500/10" />
 
@@ -85,7 +85,7 @@ export function SpendingOverview({
           </div>
 
           {/* Total Credit */}
-          <div className="group relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
+          <div className="group relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
 
             <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-500/10 blur-2xl transition-all group-hover:bg-emerald-500/20 dark:bg-emerald-500/10" />
 
@@ -111,7 +111,7 @@ export function SpendingOverview({
           </div>
 
           {/* Net */}
-          <div className="group relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
+          <div className="group relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
 
             <div
               className={`absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl transition-all ${
@@ -163,7 +163,7 @@ export function SpendingOverview({
           </div>
 
           {/* Transactions */}
-          <div className="group relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
+          <div className="group relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.08]">
 
             <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-purple-500/10 blur-2xl transition-all group-hover:bg-purple-500/20 dark:bg-purple-500/10" />
 
@@ -193,7 +193,7 @@ export function SpendingOverview({
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
           {/* Spending by Bucket */}
-          <div className="relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
+          <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
 
             {/* Glass highlight */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
@@ -223,7 +223,7 @@ export function SpendingOverview({
           </div>
 
           {/* Monthly Spending */}
-          <div className="relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
+          <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
 
             {/* Glass highlight */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
@@ -253,7 +253,7 @@ export function SpendingOverview({
         </div>
 
         {/* Bottom Glass Summary */}
-        <div className="relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-1px_0_rgba(0,0,0,0.15)]">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-1px_0_rgba(0,0,0,0.15)]">
 
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/20" />
 

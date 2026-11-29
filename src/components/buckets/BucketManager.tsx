@@ -104,8 +104,30 @@ export function BucketManager() {
           <span className="text-sm text-gray-500 dark:text-gray-400">({buckets.length})</span>
         </div>
         <div className="flex gap-2">
-          <Button size="sm" variant="danger" onClick={handleClearBuckets}>Clear All</Button>
-          <Button size="sm" onClick={() => setShowPresets(true)}>Apply Preset</Button>
+          <Button
+            size="sm"
+            variant="danger"
+            onClick={handleClearBuckets}
+            leftIcon={
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            }
+          >
+            Clear All
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => setShowPresets(true)}
+            leftIcon={
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            }
+          >
+            Apply Preset
+          </Button>
         </div>
       </div>
 
@@ -210,8 +232,18 @@ export function BucketManager() {
             <ColorPicker value={color} onChange={setColor} />
           </div>
           <div className="flex gap-2">
-            <Button onClick={handleSave}>{editingId ? 'Update' : 'Create'}</Button>
-            <Button variant="secondary" onClick={closeModal}>Cancel</Button>
+            <Button
+              onClick={handleSave}
+              className="flex-1"
+              leftIcon={
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              }
+            >
+              {editingId ? 'Update' : 'Create'}
+            </Button>
+            <Button variant="secondary" onClick={closeModal} className="flex-1">Cancel</Button>
           </div>
         </div>
       </Modal>

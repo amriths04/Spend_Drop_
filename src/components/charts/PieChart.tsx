@@ -61,7 +61,6 @@ export function SpendingPieChart({ transactions, buckets }: PieChartProps) {
         />
         <Legend
           wrapperStyle={{ color: '#f1f5f9' }}
-          itemStyle={{ color: '#f1f5f9' }}
         />
       </PieChart>
     </ResponsiveContainer>
