@@ -92,8 +92,10 @@ export function UploadZone({ onParsed }: UploadZoneProps) {
         </label>
         <input
           id="statement-password"
-          type="password"
-          autoComplete="off"
+           type="password"
+           autoComplete="new-password"
+           data-lpignore="true"
+           data-1p-ignore
           value={filePassword}
           onChange={(e) => setFilePassword(e.target.value)}
           placeholder="Leave blank if the file has no password"

@@ -58,10 +58,13 @@ export function PasswordPromptModal({
           <div className="relative">
             <input
               ref={inputRef}
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter file password…"
+               type={showPassword ? 'text' : 'password'}
+               value={password}
+               onChange={(e) => setPassword(e.target.value)}
+               autoComplete="new-password"
+               data-lpignore="true"
+               data-1p-ignore
+               placeholder="Enter file password…"
               className="w-full px-4 py-2.5 pr-10 rounded-xl border border-blue-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.06] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 text-sm"
             />
             <button
