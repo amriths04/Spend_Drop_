@@ -12,31 +12,31 @@ export function DateFilter() {
   };
 
   return (
-    <div className="flex items-center gap-2 bg-white p-2 rounded-lg border mb-4">
-      <span className="text-sm font-medium text-gray-600 mr-2">Period:</span>
+/*  */    <div className="flex flex-wrap items-center gap-2 bg-white/70 dark:bg-white/[0.06] p-2 rounded-2xl border border-black/5 dark:border-white/10 backdrop-blur-xl mb-4 shadow-sm">
+      <span className="text-xs font-semibold text-slate-500 dark:text-white/60 uppercase tracking-wider ml-1 mr-1">Period:</span>
       <Button
-        size="sm"
+        size="xs"
         variant={periodFilter === 'all' ? 'primary' : 'secondary'}
         onClick={() => handlePeriodChange('all')}
       >
         All
       </Button>
       <Button
-        size="sm"
+        size="xs"
         variant={periodFilter === 'this-month' ? 'primary' : 'secondary'}
         onClick={() => handlePeriodChange('this-month')}
       >
         This Month
       </Button>
       <Button
-        size="sm"
+        size="xs"
         variant={periodFilter === 'last-month' ? 'primary' : 'secondary'}
         onClick={() => handlePeriodChange('last-month')}
       >
         Last Month
       </Button>
       <Button
-        size="sm"
+        size="xs"
         variant={periodFilter === 'this-week' ? 'primary' : 'secondary'}
         onClick={() => handlePeriodChange('this-week')}
       >

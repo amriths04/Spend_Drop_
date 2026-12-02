@@ -1,66 +1,115 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  Legend,
+} from 'recharts';
 import type { Transaction, Bucket } from '../../types';
 import { formatCurrency } from '../../lib/dateUtils';
 
-interface PieChartProps {
+interface SpendingPieChartProps {
   transactions: Transaction[];
   buckets: Bucket[];
 }
 
-export function SpendingPieChart({ transactions, buckets }: PieChartProps) {
-  const data = buckets.map(bucket => {
-    const bucketTxs = transactions.filter(t => t.bucketId === bucket.id);
-    const total = bucketTxs.reduce((sum, t) => sum + t.debit, 0);
+const CustomTooltip = ({ active, payload }: any) => {
+  if (!active || !payload?.length) return null;
+  const { name, value, payload: p } = payload[0];
+  return (
+    <div className="rounded-xl border border-white/10 bg-slate-900/95 px-4 py-3 shadow-xl backdrop-blur-xl pointer-events-none">
+      <p className="mb-1 text-xs font-semibold text-white/60">{name}</p>
+      <p className="text-sm font-bold text-white">{formatCurrency(value)}</p>
+      <p className="text-xs text-white/40">{p.pct?.toFixed(1)}% of total spend</p>
+    </div>
+  );
+};
+
+const renderCustomLabel = ({
+  cx, cy, midAngle, innerRadius, outerRadius, percent,
+}: any) => {
+  if (percent < 0.05) return null; // hide tiny slices
+  const RADIAN = Math.PI / 180;
+  const r = innerRadius + (outerRadius - innerRadius) * 0.55;
+  const x = cx + r * Math.cos(-midAngle * RADIAN);
+  const y = cy + r * Math.sin(-midAngle * RADIAN);
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="white"
+      textAnchor="middle"
+      dominantBaseline="central"
+      style={{ fontSize: 11, fontWeight: 700, textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}
+    >
+      {(percent * 100).toFixed(0)}%
+    </text>
+  );
+};
+
+export function SpendingPieChart({ transactions, buckets }: SpendingPieChartProps) {
+  const totalDebit = transactions.reduce((s, t) => s + t.debit, 0);
+
+  const bucketData = buckets.map(bucket => {
+    const txs = transactions.filter(t => t.bucketId === bucket.id);
+    const total = txs.reduce((s, t) => s + t.debit, 0);
     return {
       name: `${bucket.emoji} ${bucket.name}`,
       value: total,
       color: bucket.color,
+      pct: totalDebit > 0 ? (total / totalDebit) * 100 : 0,
     };
   }).filter(d => d.value > 0);
 
-  if (data.length === 0) {
-    return <p className="text-center text-gray-500 py-8">No data to display</p>;
+  // Uncategorized debit
+  const uncatDebit = transactions.filter(t => t.bucketId === null).reduce((s, t) => s + t.debit, 0);
+  if (uncatDebit > 0) {
+    bucketData.push({
+      name: '📂 Uncategorized',
+      value: uncatDebit,
+      color: '#94a3b8',
+      pct: totalDebit > 0 ? (uncatDebit / totalDebit) * 100 : 0,
+    });
+  }
+
+  if (bucketData.length === 0) {
+    return (
+      <div className="flex h-[300px] items-center justify-center">
+        <p className="text-sm text-slate-400 dark:text-white/30">No spend data to display</p>
+      </div>
+    );
   }
 
   return (
-    <ResponsiveContainer width="100%" height={300}>
+    <ResponsiveContainer width="100%" height={320}>
       <PieChart>
         <Pie
-          data={data}
+          data={bucketData}
           cx="50%"
-          cy="50%"
-          labelLine={false}
-          label={({ name, percent, x, y }) => (
-            <text
-              x={x}
-              y={y}
-              fill="#ffffff"
-              textAnchor="middle"
-              dominantBaseline="central"
-              style={{ fontSize: 12, fontWeight: 600 }}
-            >
-              {name} {((percent ?? 0) * 100).toFixed(0)}%
-            </text>
-          )}
-          outerRadius={80}
-          fill="#8884d8"
+          cy="45%"
+          innerRadius={60}
+          outerRadius={110}
+          paddingAngle={2}
           dataKey="value"
+          labelLine={false}
+          label={renderCustomLabel}
         >
-          {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={entry.color} />
+          {bucketData.map((entry, i) => (
+            <Cell
+              key={`cell-${i}`}
+              fill={entry.color}
+              stroke="rgba(0,0,0,0.15)"
+              strokeWidth={1}
+            />
           ))}
         </Pie>
-        <Tooltip
-          contentStyle={{
-            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-            borderColor: 'rgba(148, 163, 184, 0.2)',
-            color: '#f1f5f9',
-          }}
-          itemStyle={{ color: '#f1f5f9' }}
-          formatter={(value) => formatCurrency(value as number)}
-        />
+        <Tooltip content={<CustomTooltip />} isAnimationActive={false} />
         <Legend
-          wrapperStyle={{ color: '#f1f5f9' }}
+          iconType="circle"
+          iconSize={8}
+          wrapperStyle={{ color: 'rgba(148,163,184,0.85)', fontSize: 12, paddingTop: 8 }}
+          formatter={(v) => <span style={{ color: 'inherit' }}>{v}</span>}
         />
       </PieChart>
     </ResponsiveContainer>
