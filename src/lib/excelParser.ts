@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { ColumnMapping, Transaction } from '../types';
+import { cleanDescription } from './descriptionCleaner';
 
 // Sentinel error so callers can detect password-protected files
 export class PasswordRequiredError extends Error {
@@ -112,10 +113,15 @@ export function autoDetectMapping(headers: string[]): ColumnMapping {
   const balancePatterns = ['balance', 'closing balance', 'available balance', 'balance'];
   const categoryPatterns = ['category', 'type', 'transaction type'];
 
+  const used = new Set<number>();
+
   const find = (patterns: string[]): string | null => {
     for (const p of patterns) {
-      const idx = lower.findIndex(h => h.includes(p));
-      if (idx !== -1) return headers[idx];
+      const idx = lower.findIndex((h, i) => !used.has(i) && h.includes(p));
+      if (idx !== -1) {
+        used.add(idx);
+        return headers[idx];
+      }
     }
     return null;
   };
@@ -138,32 +144,67 @@ function parseAmount(raw: unknown): number {
   return isNaN(parsed) ? 0 : Math.abs(parsed);
 }
 
+function toYMD(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function parseDate(raw: unknown): string {
   if (raw instanceof Date) {
-    return raw.toISOString().split('T')[0];
+    // Use local date parts — avoids UTC timezone shifting the day
+    return toYMD(raw);
   }
+
   if (typeof raw === 'string') {
     const cleaned = raw.trim();
     if (!cleaned) return '';
-    const parsed = new Date(cleaned);
-    if (!isNaN(parsed.getTime())) {
-      return parsed.toISOString().split('T')[0];
-    }
+
+    // Split on separators FIRST to handle DD/MM/YYYY before passing to new Date()
+    // new Date("01/08/2026") silently reads as Jan 8 (US format), not Aug 1
     const parts = cleaned.split(/[\/\-\.]/);
     if (parts.length === 3) {
       const [a, b, c] = parts.map(Number);
-      const year = c > 100 ? c : (a > 100 ? a : 2000 + a);
-      const month = c > 100 ? a : (a > 100 ? c : a);
-      const day = c > 100 ? b : b;
-      const d = new Date(year, month - 1, day);
-      if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
+
+      if (a > 1000) {
+        // YYYY-MM-DD (ISO)
+        const d = new Date(a, b - 1, c);
+        if (!isNaN(d.getTime())) return toYMD(d);
+      } else {
+        // Could be DD/MM/YYYY or MM/DD/YYYY
+        // If a > 12 → must be day  → DD/MM/YYYY
+        // If b > 12 → must be day  → MM/DD/YYYY (unusual but possible)
+        // Otherwise default to DD/MM/YYYY (Indian bank standard)
+        const year = c < 100 ? 2000 + c : c;
+        let month: number, day: number;
+        if (a > 12) {
+          day = a; month = b;          // DD/MM/YYYY — unambiguous
+        } else if (b > 12) {
+          month = a; day = b;          // MM/DD/YYYY — unambiguous
+        } else {
+          day = a; month = b;          // Ambiguous → DD/MM/YYYY (Indian default)
+        }
+        const d = new Date(year, month - 1, day);
+        if (!isNaN(d.getTime())) return toYMD(d);
+      }
+    }
+
+    // ISO 8601 strings like "2026-08-01" or "2026-08-01T..." — parse safely
+    if (/^\d{4}-\d{2}-\d{2}/.test(cleaned)) {
+      const [y, m, d] = cleaned.slice(0, 10).split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      if (!isNaN(date.getTime())) return toYMD(date);
     }
   }
+
   if (typeof raw === 'number') {
+    // Excel serial date
     const excelEpoch = new Date(1899, 11, 30);
     const parsed = new Date(excelEpoch.getTime() + raw * 86400000);
-    return parsed.toISOString().split('T')[0];
+    return toYMD(parsed);
   }
+
   return '';
 }
 
@@ -190,6 +231,8 @@ export function mapRowsToTransactions(
       }
 
       const description = mapping.description ? String(row[mapping.description] ?? '').trim() : '';
+      const rawDescription = description;
+      const cleanDesc = cleanDescription(description);
       const refNo = mapping.refNo ? String(row[mapping.refNo] ?? '').trim() : '';
       const debit = mapping.debit ? parseAmount(row[mapping.debit]) : 0;
       const credit = mapping.credit ? parseAmount(row[mapping.credit]) : 0;
@@ -200,7 +243,7 @@ export function mapRowsToTransactions(
         rowErrors.push({ rowIndex: i, field: 'description', value: '', message: 'Missing description and amount' });
       }
 
-      current = { date, description, debit, credit, category, refNo: refNo || undefined, balance };
+      current = { date, description: cleanDesc, rawDescription, debit, credit, category, refNo: refNo || undefined, balance };
 
       if (rowErrors.length > 0) {
         errors.push(...rowErrors);
@@ -218,3 +261,4 @@ export function mapRowsToTransactions(
 
   return { transactions, errors, totalRows: rows.length };
 }
+
