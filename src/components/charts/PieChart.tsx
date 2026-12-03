@@ -18,10 +18,10 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const { name, value, payload: p } = payload[0];
   return (
-    <div className="rounded-xl border border-white/10 bg-slate-900/95 px-4 py-3 shadow-xl backdrop-blur-xl pointer-events-none">
-      <p className="mb-1 text-xs font-semibold text-white/60">{name}</p>
-      <p className="text-sm font-bold text-white">{formatCurrency(value)}</p>
-      <p className="text-xs text-white/40">{p.pct?.toFixed(1)}% of total spend</p>
+    <div className="rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md pointer-events-none dark:border-white/10 dark:bg-slate-900/95">
+      <p className="mb-1 text-xs font-semibold text-slate-900 dark:text-white">{name}</p>
+      <p className="text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(value)}</p>
+      <p className="text-xs text-slate-500 dark:text-white/40">{p.pct?.toFixed(1)}% of total spend</p>
     </div>
   );
 };

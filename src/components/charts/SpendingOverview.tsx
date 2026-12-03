@@ -34,7 +34,7 @@ export function SpendingOverview({ transactions, buckets }: SpendingOverviewProp
   const hasData = transactions.length > 0;
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-white via-blue-100/85 to-sky-100 dark:from-slate-950 dark:via-blue-950 dark:to-slate-900 p-6">
+    <div className="relative min-h-screen overflow-x-hidden bg-transparent p-6">
       {/* Background glows */}
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/20" />
       <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl dark:bg-indigo-500/15" />
@@ -93,7 +93,7 @@ export function SpendingOverview({ transactions, buckets }: SpendingOverviewProp
               <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.08]">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/30" />
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-semibold text-slate-900 dark:text-white">Monthly Spend</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-white">Weekly Spend</h3>
                   <span className="rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400">By Category</span>
                 </div>
                 <WeeklySpendBarChart transactions={filteredTransactions} buckets={buckets} />
