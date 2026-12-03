@@ -16,6 +16,7 @@ interface TransactionState {
   getByBucket: (bucketId: string | null) => Transaction[];
   getFiltered: (startDate?: string, endDate?: string) => Transaction[];
   clearTransactionsByFile: (fileId: string) => Promise<void>;
+  clearAllTransactions: () => Promise<void>;
 }
 
 export const useTransactionStore = create<TransactionState>((set, get) => ({
@@ -73,10 +74,21 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   clearTransactionsByFile: async (fileId) => {
-    const txs = get().transactions.filter(t => t.fileId === fileId);
-    await Promise.all(txs.map(t => db.deleteTransaction(t.id)));
+    // Delete from DB directly via a full scan — does not depend on in-memory state
+    // so it works correctly even after a page refresh when state may be stale.
+    const all = await db.getAllTransactions();
+    const toDelete = all.filter(t => t.fileId === fileId);
+    await Promise.all(toDelete.map(t => db.deleteTransaction(t.id)));
     set(state => ({
       transactions: state.transactions.filter(t => t.fileId !== fileId),
     }));
   },
+
+  clearAllTransactions: async () => {
+    const db_ = await import('../db');
+    const all = await db_.getAllTransactions();
+    await Promise.all(all.map(t => db_.deleteTransaction(t.id)));
+    set({ transactions: [] });
+  },
 }));
+

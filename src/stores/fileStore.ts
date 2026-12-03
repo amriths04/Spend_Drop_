@@ -4,48 +4,53 @@ import type { ColumnMapping } from '../types';
 import * as db from '../db';
 
 interface FileState {
-  files: UploadedFile[];
+  file: UploadedFile | null;
   loading: boolean;
 
   loadFiles: () => Promise<void>;
-  getFile: (id: string) => Promise<UploadedFile | undefined>;
-  addFile: (fileData: { name: string; size: number; type: string } & { data: ArrayBuffer; mapping: ColumnMapping }) => Promise<void>;
-  deleteFile: (id: string) => Promise<void>;
+  getFile: () => Promise<UploadedFile | undefined>;
+  addFile: (fileData: { name: string; size: number; type: string } & { data: ArrayBuffer; mapping: ColumnMapping } & { id?: string }) => Promise<void>;
+  deleteFile: () => Promise<void>;
   clearFiles: () => Promise<void>;
 }
 
 export const useFileStore = create<FileState>((set, get) => ({
-  files: [],
+  file: null,
   loading: false,
 
   loadFiles: async () => {
     set({ loading: true });
     const files = await db.getAllFiles();
-    set({ files, loading: false });
+    set({ file: files[0] ?? null, loading: false });
   },
 
-  getFile: async (id) => {
-    return db.getFile(id);
+  getFile: async () => {
+    return get().file ?? undefined;
   },
 
   addFile: async (fileData) => {
     const file: UploadedFile = {
       ...fileData,
-      id: crypto.randomUUID(),
+      id: fileData.id ?? crypto.randomUUID(),
       uploadDate: Date.now(),
     };
     await db.putFile(file);
-    set(state => ({ files: [...state.files, file] }));
+    set({ file });
   },
 
-  deleteFile: async (id) => {
-    await db.deleteFile(id);
-    set(state => ({ files: state.files.filter(f => f.id !== id) }));
+  deleteFile: async () => {
+    const currentFile = get().file;
+    if (currentFile) {
+      await db.deleteFile(currentFile.id);
+    }
+    set({ file: null });
   },
 
   clearFiles: async () => {
-    const allFiles = get().files;
-    await Promise.all(allFiles.map(f => db.deleteFile(f.id)));
-    set({ files: [] });
+    const currentFile = get().file;
+    if (currentFile) {
+      await db.deleteFile(currentFile.id);
+    }
+    set({ file: null });
   },
 }));

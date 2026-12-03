@@ -2,6 +2,7 @@ export interface Transaction {
   id: string;
   date: string;
   description: string;
+  rawDescription?: string;
   debit: number;
   credit: number;
   category: string;
@@ -29,6 +30,7 @@ export interface CategorizationRule {
 export interface BucketPreset {
   id: string;
   name: string;
+  emoji?: string;
   buckets: Omit<Bucket, 'id'>[];
 }
 

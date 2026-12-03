@@ -6,8 +6,66 @@ import { DEFAULT_RULE_GROUPS, type RuleGroup } from '../data/rulePresets';
 
 const DEFAULT_PRESETS: BucketPreset[] = [
   {
+    id: 'preset-standard',
+    name: 'Standard',
+    emoji: '📦',
+    buckets: [
+      { name: 'Housing', emoji: '🏠', color: '#6366f1', order: 0, isDefault: false },
+      { name: 'Groceries', emoji: '🛒', color: '#22c55e', order: 1, isDefault: false },
+      { name: 'Dining Out', emoji: '🍽️', color: '#ef4444', order: 2, isDefault: false },
+      { name: 'Transport', emoji: '🚗', color: '#3b82f6', order: 3, isDefault: false },
+      { name: 'Utilities & Bills', emoji: '🧾', color: '#8b5cf6', order: 4, isDefault: false },
+      { name: 'Health', emoji: '🏥', color: '#14b8a6', order: 5, isDefault: false },
+      { name: 'Savings', emoji: '🏦', color: '#10b981', order: 6, isDefault: false },
+      { name: 'Other', emoji: '📦', color: '#6b7280', order: 7, isDefault: false },
+    ],
+  },
+  {
+    id: 'preset-student',
+    name: 'Student',
+    emoji: '🎓',
+    buckets: [
+      { name: 'Tuition & Fees', emoji: '🎓', color: '#6366f1', order: 0, isDefault: false },
+      { name: 'Books & Supplies', emoji: '📚', color: '#f59e0b', order: 1, isDefault: false },
+      { name: 'Hostel & Rent', emoji: '🛏️', color: '#8b5cf6', order: 2, isDefault: false },
+      { name: 'Food & Canteen', emoji: '🍕', color: '#ef4444', order: 3, isDefault: false },
+      { name: 'Transport', emoji: '🚌', color: '#3b82f6', order: 4, isDefault: false },
+      { name: 'Subscriptions', emoji: '📱', color: '#ec4899', order: 5, isDefault: false },
+      { name: 'Allowance / Income', emoji: '💰', color: '#22c55e', order: 6, isDefault: false },
+    ],
+  },
+  {
+    id: 'preset-freelancer',
+    name: 'Freelancer',
+    emoji: '💼',
+    buckets: [
+      { name: 'Client Income', emoji: '💵', color: '#22c55e', order: 0, isDefault: false },
+      { name: 'Software & Tools', emoji: '💻', color: '#8b5cf6', order: 1, isDefault: false },
+      { name: 'Hardware & Gear', emoji: '🖥️', color: '#3b82f6', order: 2, isDefault: false },
+      { name: 'Workspace', emoji: '☕', color: '#f59e0b', order: 3, isDefault: false },
+      { name: 'Travel & Meetings', emoji: '✈️', color: '#ec4899', order: 4, isDefault: false },
+      { name: 'Taxes & Accounting', emoji: '🏛️', color: '#ef4444', order: 5, isDefault: false },
+      { name: 'Personal Draw', emoji: '🏦', color: '#14b8a6', order: 6, isDefault: false },
+    ],
+  },
+  {
+    id: 'preset-family',
+    name: 'Family',
+    emoji: '🏠',
+    buckets: [
+      { name: 'Home & Rent', emoji: '🏠', color: '#6366f1', order: 0, isDefault: false },
+      { name: 'Groceries', emoji: '🛒', color: '#22c55e', order: 1, isDefault: false },
+      { name: 'Kids & School', emoji: '🎒', color: '#f59e0b', order: 2, isDefault: false },
+      { name: 'Healthcare', emoji: '🩺', color: '#14b8a6', order: 3, isDefault: false },
+      { name: 'Utilities', emoji: '💡', color: '#8b5cf6', order: 4, isDefault: false },
+      { name: 'Family Outings', emoji: '🎉', color: '#ec4899', order: 5, isDefault: false },
+      { name: 'Income', emoji: '💰', color: '#10b981', order: 6, isDefault: false },
+    ],
+  },
+  {
     id: 'preset-personal',
     name: 'Personal Finance',
+    emoji: '💰',
     buckets: [
       { name: 'Food & Dining', emoji: '🍔', color: '#ef4444', order: 0, isDefault: false },
       { name: 'Shopping', emoji: '🛍', color: '#f59e0b', order: 1, isDefault: false },
@@ -21,6 +79,7 @@ const DEFAULT_PRESETS: BucketPreset[] = [
   {
     id: 'preset-business',
     name: 'Business',
+    emoji: '🏢',
     buckets: [
       { name: 'Revenue', emoji: '💵', color: '#22c55e', order: 0, isDefault: false },
       { name: 'Payroll', emoji: '👥', color: '#3b82f6', order: 1, isDefault: false },
