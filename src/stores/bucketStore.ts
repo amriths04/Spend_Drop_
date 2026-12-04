@@ -6,6 +6,24 @@ import { DEFAULT_RULE_GROUPS, type RuleGroup } from '../data/rulePresets';
 
 const DEFAULT_PRESETS: BucketPreset[] = [
   {
+    id: 'preset-dracula',
+    name: 'Dracula (Recommended)',
+    emoji: '🧛',
+    buckets: [
+      { name: 'Rent', emoji: '🏠', color: '#6366f1', order: 0, isDefault: false },
+      { name: 'Utilities', emoji: '💡', color: '#8b5cf6', order: 1, isDefault: false },
+      { name: 'Transport', emoji: '🚗', color: '#3b82f6', order: 2, isDefault: false },
+      { name: 'Groceries', emoji: '🛒', color: '#22c55e', order: 3, isDefault: false },
+      { name: 'Dining Out', emoji: '🍽️', color: '#ef4444', order: 4, isDefault: false },
+      { name: 'Snacks', emoji: '🍿', color: '#f59e0b', order: 5, isDefault: false },
+      { name: 'Medical', emoji: '🏥', color: '#14b8a6', order: 6, isDefault: false },
+      { name: 'Personal', emoji: '🧍', color: '#ec4899', order: 7, isDefault: false },
+      { name: 'Others', emoji: '📦', color: '#6b7280', order: 8, isDefault: false },
+      { name: 'Entertainment', emoji: '📺', color: '#a855f7', order: 9, isDefault: false },
+      { name: 'Income', emoji: '💰', color: '#10b981', order: 10, isDefault: false },
+    ],
+  },
+  {
     id: 'preset-standard',
     name: 'Standard',
     emoji: '📦',
@@ -90,7 +108,6 @@ const DEFAULT_PRESETS: BucketPreset[] = [
     ],
   },
 ];
-
 interface BucketState {
   buckets: Bucket[];
   presets: BucketPreset[];
