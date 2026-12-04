@@ -130,24 +130,21 @@ export function RulesPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden
-      bg-gradient-to-br from-slate-50 via-indigo-50 to-slate-100
-      dark:from-slate-950 dark:via-indigo-950 dark:to-slate-900
-      p-6">
+    <div className="relative min-h-screen overflow-x-hidden bg-transparent p-6">
 
       {/* Background glow effects */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl dark:bg-indigo-600/20" />
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/20" />
 
-      <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-500/10" />
+      <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl dark:bg-indigo-500/15" />
 
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-purple-500/10 blur-3xl dark:bg-purple-500/10" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl dark:bg-sky-500/10" />
 
       {/* Content */}
       <div className="relative z-10 space-y-6">
 
         {/* Header */}
         <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
+          <p className="text-sm font-medium uppercase tracking-wider text-blue-600 dark:text-blue-300">
             Manage Rules
           </p>
 
@@ -161,7 +158,7 @@ export function RulesPage() {
         </div>
 
         {/* Current Rules Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(59,130,246,0.06)] dark:border-white/10 dark:bg-white/[0.08] dark:shadow-none dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
 
           {/* Glass highlight */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
@@ -170,8 +167,30 @@ export function RulesPage() {
             <h3 className="font-semibold text-slate-900 dark:text-white">Current Rules</h3>
             {rules.length > 0 && (
               <div className="flex gap-2">
-                <Button size="sm" variant="danger" onClick={handleClearRules}>Clear Rules</Button>
-                <Button size="sm" onClick={handleApplyRules}>Apply Rules</Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={handleClearRules}
+                  leftIcon={
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  }
+                >
+                  Clear Rules
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={handleApplyRules}
+                  leftIcon={
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  }
+                >
+                  Apply Rules
+                </Button>
               </div>
             )}
           </div>
@@ -225,7 +244,7 @@ export function RulesPage() {
         </div>
 
         {/* Add Rule Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-5 shadow-xl shadow-blue-900/5 backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(59,130,246,0.06)] dark:border-white/10 dark:bg-white/[0.08] dark:shadow-none dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
 
           {/* Glass highlight */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
@@ -252,7 +271,19 @@ export function RulesPage() {
                 placeholder="Standalone (no category)"
               />
               </div>
-              <Button type="button" onClick={() => handleAddRule()} className="w-full">Add Rule</Button>
+              <Button
+                type="button"
+                onClick={() => handleAddRule()}
+                className="w-full shadow-lg shadow-indigo-500/20"
+                size="md"
+                leftIcon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+                  </svg>
+                }
+              >
+                Add Rule
+              </Button>
               {buckets.length === 0 && (
                 <p className="text-xs text-slate-500 dark:text-white/40 mt-1 text-center">Standalone rules are added without a category.</p>
               )}
@@ -261,33 +292,64 @@ export function RulesPage() {
         </div>
 
         {/* Preset Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-black/5 bg-white/60 p-5 shadow-xl backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-white/[0.08] dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/80 p-6 shadow-xl shadow-blue-900/5 backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(59,130,246,0.06)] dark:border-white/10 dark:bg-white/[0.08] dark:shadow-none dark:before:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(0,0,0,0.15)]">
 
           {/* Glass highlight */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
 
-          <div className="max-w-xl mx-auto">
-            <div className="bg-white/60 dark:bg-white/[0.08] border border-black/5 dark:border-white/10 rounded-xl p-4 shadow-lg backdrop-blur-xl">
-              <Button onClick={() => setShowPresetModal(true)} className="w-full">Add Preset</Button>
+          <div className="max-w-xl mx-auto text-center space-y-4">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shadow-inner">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Rule Presets</h3>
+              <p className="text-xs text-slate-600 dark:text-white/60 mt-1 max-w-md mx-auto">
+                Quickly add common matching rules for popular services, grocery stores, transport, and utilities.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+              {['🍔 Food', '🛒 Shopping', '💡 Utilities', '🚗 Transport', '🎬 Entertainment', '💰 Income'].map(label => (
+                <span key={label} className="text-xs px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 text-slate-700 dark:text-white/80 font-medium">
+                  {label}
+                </span>
+              ))}
+            </div>
+
+            <div className="pt-2">
+              <Button
+                onClick={() => setShowPresetModal(true)}
+                size="md"
+                className="w-full sm:w-auto px-8"
+                leftIcon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                }
+              >
+                Add Rule Presets
+              </Button>
             </div>
           </div>
         </div>
 
         <Modal isOpen={showPresetModal} onClose={() => setShowPresetModal(false)} title="Rule Presets">
           <p className="text-xs text-slate-500 dark:text-white/40 mb-3">Select one or more groups to add rules</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
             {DEFAULT_RULE_GROUPS.map(group => {
               const missing = hasMissingBucket(group);
               const checked = selectedGroups.includes(group.id);
               return (
                 <label
                   key={group.id}
-                  className={`flex items-center gap-2 p-2 border rounded-xl cursor-pointer transition-colors ${
+                  className={`flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer transition-all ${
                     missing
                       ? 'opacity-50 cursor-not-allowed bg-slate-100 dark:bg-white/[0.04] border-black/5 dark:border-white/10'
                       : checked
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 dark:border-indigo-400/30'
-                        : 'border-black/5 bg-white/60 dark:bg-white/[0.08] dark:border-white/10 hover:border-black/10 dark:hover:border-white/20'
+                        ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-900/30 dark:border-indigo-400 shadow-xs'
+                        : 'border-black/5 bg-white/60 dark:bg-white/[0.08] dark:border-white/10 hover:border-indigo-300 dark:hover:border-indigo-400/40'
                   }`}
                 >
                   <input
@@ -295,24 +357,36 @@ export function RulesPage() {
                     checked={checked}
                     disabled={missing}
                     onChange={() => toggleGroup(group.id)}
-                    className="rounded border-slate-300 dark:border-white/20"
+                    className="rounded border-slate-300 dark:border-white/20 text-indigo-600 focus:ring-indigo-500"
                   />
-                  <span className="text-lg">{group.emoji}</span>
-                  <div className="flex flex-col">
-                    <span className="text-sm font-medium text-slate-900 dark:text-white">{group.name}</span>
+                  <span className="text-xl">{group.emoji}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{group.name}</span>
                     {missing && (
-                      <span className="text-xs text-slate-500 dark:text-white/40">Missing bucket</span>
+                      <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Missing bucket</span>
                     )}
                   </div>
                 </label>
               );
             })}
           </div>
-          {selectedGroups.length > 0 && (
-            <Button onClick={handleApplyPresets} className="w-full">
+          <div className="flex gap-2">
+            <Button
+              onClick={handleApplyPresets}
+              disabled={selectedGroups.length === 0}
+              className="flex-1"
+              leftIcon={
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              }
+            >
               Apply Selected ({selectedGroups.length})
             </Button>
-          )}
+            <Button variant="secondary" onClick={() => setShowPresetModal(false)}>
+              Cancel
+            </Button>
+          </div>
         </Modal>
 
          {selectedBucketForRules && (() => {
@@ -332,25 +406,44 @@ export function RulesPage() {
 
            return (
              <Modal isOpen={!!selectedBucketForRules} onClose={() => setSelectedBucketForRules(null)} title={bucketName}>
-               <div className="space-y-2">
+               <div className="space-y-3">
                  {bucketRules.length === 0 ? (
                    <p className="text-center text-slate-500 dark:text-white/40 py-4">No rules in this bucket</p>
                  ) : (
                    <>
                      <div className="flex justify-end">
-                       <Button size="sm" variant="danger" onClick={handleClearBucketRules}>Clear Rules</Button>
+                       <Button
+                         size="sm"
+                         variant="danger"
+                         onClick={handleClearBucketRules}
+                         leftIcon={
+                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                           </svg>
+                         }
+                       >
+                         Clear Rules
+                       </Button>
                      </div>
-                     {bucketRules.map(rule => (
-                       <div key={rule.id} className="relative overflow-hidden flex items-center justify-between p-3 border border-black/5 bg-white/60 rounded-xl shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.08]">
-                         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
-                         <div className="relative">
-                           <p className="font-medium text-slate-900 dark:text-white">"{rule.pattern}"</p>
+                     <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                       {bucketRules.map(rule => (
+                         <div key={rule.id} className="relative overflow-hidden flex items-center justify-between p-3 border border-black/5 bg-white/60 rounded-xl shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.08]">
+                           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/40" />
+                           <div className="relative">
+                             <p className="font-medium text-slate-900 dark:text-white text-sm">"{rule.pattern}"</p>
+                           </div>
+                           <button
+                             onClick={() => handleDeleteRule(rule.id)}
+                             className="relative inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-white hover:bg-rose-600 dark:hover:bg-rose-600 rounded-lg transition-colors border border-rose-500/20"
+                           >
+                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                             </svg>
+                             Delete
+                           </button>
                          </div>
-                         <button onClick={() => handleDeleteRule(rule.id)} className="relative text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-sm">
-                           Delete
-                         </button>
-                       </div>
-                     ))}
+                       ))}
+                     </div>
                    </>
                  )}
                </div>

@@ -125,10 +125,7 @@ export function MySpace({ onParsed, file, onDeleteFile }: MySpaceProps) {
 
   return (
     <div
-      className="relative min-h-screen overflow-x-hidden
-      bg-gradient-to-br from-white via-blue-100/85 to-sky-100
-      dark:from-slate-950 dark:via-blue-950 dark:to-slate-900
-      p-6"
+      className="relative min-h-screen overflow-x-hidden bg-transparent p-6"
     >
       {/* Background glow effects */}
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/20" />

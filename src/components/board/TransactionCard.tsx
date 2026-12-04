@@ -34,7 +34,7 @@ export function TransactionCard({ transaction, onEdit, onDelete, isDragging }: T
       }`}
     >
       <div className="flex justify-between items-start mb-1">
-        <p className="font-medium text-sm text-gray-800 dark:text-gray-100 flex-1 truncate pr-2">{transaction.description}</p>
+        <p className="font-medium text-sm text-gray-800 dark:text-gray-100 flex-1 truncate pr-2" title={transaction.rawDescription ?? transaction.description}>{transaction.description}</p>
         <span className={`text-sm font-semibold ${isDebit ? 'text-red-600' : 'text-green-600'}`}>
           {isDebit ? '-' : '+'}{formatCurrency(amount)}
         </span>
