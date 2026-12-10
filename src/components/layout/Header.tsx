@@ -6,7 +6,7 @@ import { exportToExcel, exportToCSV } from '../../lib/exporter';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-type Tab = 'myspace' | 'buckets' | 'rules' | 'charts' | 'help';
+type Tab = 'myspace' | 'buckets' | 'rules' | 'charts' | 'help' | 'calendar' | 'profile';
 
 interface HeaderProps {
   currentTab: Tab;
@@ -28,6 +28,8 @@ const NAV_ITEMS: { id: Tab; label: string; icon: string }[] = [
   { id: 'rules', label: 'Rules', icon: '⚡' },
   { id: 'charts', label: 'Charts', icon: '📈' },
   { id: 'help', label: 'Help', icon: '💡' },
+  { id: 'calendar', label: 'Calendar', icon: '📅' },
+  { id: 'profile', label: 'Profile', icon: '👤' },
 ];
 
 export function Header({ currentTab, onTabChange }: HeaderProps) {
@@ -74,11 +76,17 @@ export function Header({ currentTab, onTabChange }: HeaderProps) {
         <div className="hidden md:flex items-center gap-1">
           <span className="text-[15px] font-medium tracking-tight text-slate-900 dark:text-white">SpendDrop</span>
           <span className="w-2" />
-          <Button size="xs" variant="glass" active={currentTab === 'myspace'} onClick={() => onTabChange('myspace')}>My Space</Button>
-          <Button size="xs" variant="glass" active={currentTab === 'buckets'} onClick={() => onTabChange('buckets')}>Buckets</Button>
-          <Button size="xs" variant="glass" active={currentTab === 'rules'} onClick={() => onTabChange('rules')}>Rules</Button>
-          <Button size="xs" variant="glass" active={currentTab === 'charts'} onClick={() => onTabChange('charts')}>Charts</Button>
-          <Button size="xs" variant="glass" active={currentTab === 'help'} onClick={() => onTabChange('help')}>Help</Button>
+          {NAV_ITEMS.map((item) => (
+            <Button
+              key={item.id}
+              size="xs"
+              variant="glass"
+              active={currentTab === item.id}
+              onClick={() => onTabChange(item.id)}
+            >
+              {item.label}
+            </Button>
+          ))}
         </div>
         <div className="hidden md:flex items-center gap-2">
           <span className="text-[11px] font-medium tabular-nums whitespace-nowrap shrink-0 text-slate-800/85 dark:text-white/85">
