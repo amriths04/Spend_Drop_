@@ -83,7 +83,8 @@ export function CalendarView() {
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1 sm:gap-2">
+        <div className="overflow-x-auto">
+          <div className="min-w-[720px] grid grid-cols-7 gap-1 sm:gap-2">
           {gridDays.map(day => {
             const key = format(day, 'yyyy-MM-dd');
             const net = netByDate[key];
@@ -151,6 +152,7 @@ export function CalendarView() {
               </div>
             );
           })}
+        </div>
         </div>
       </div>
 

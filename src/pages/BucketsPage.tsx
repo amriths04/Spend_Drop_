@@ -2,7 +2,6 @@ import { createPortal } from 'react-dom';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useBucketStore } from '../stores/bucketStore';
 import { useTransactionStore } from '../stores/transactionStore';
-import { useUIStore } from '../stores/uiStore';
 import { Button } from '../components/shared/Button';
 import { Modal } from '../components/shared/Modal';
 import { EmojiPicker } from '../components/shared/EmojiPicker';
@@ -14,7 +13,6 @@ import type { Bucket } from '../types';
 export function BucketsPage() {
   const { buckets, presets, addBucket, updateBucket, deleteBucket, applyPreset, clearBuckets } = useBucketStore();
   const { transactions, moveToBucket, deleteTransaction } = useTransactionStore();
-  const { setEditingTransactionId } = useUIStore();
   const addToast = useToastStore(state => state.addToast);
 
   const [name, setName] = useState('');
@@ -74,7 +72,6 @@ export function BucketsPage() {
     closeModal();
   };
 
-  const handleEditTransaction = (id: string) => setEditingTransactionId(id);
   const handleDeleteTransaction = async (id: string) => { await deleteTransaction(id); addToast({ message: ToastMessages.TRANSACTION_DELETED, type: 'warning' }); };
   const handleDelete = async (id: string) => {
     const count = transactions.filter(t => t.bucketId === id).length;
@@ -304,7 +301,6 @@ export function BucketsPage() {
                     </div>
                     {active ? (
                       <div className="flex items-center gap-0.5 flex-shrink-0">
-                        <button onClick={(e) => { e.stopPropagation(); handleEditTransaction(tx.id); }} className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-white/60 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors" title="Edit"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>
                         <button onClick={(e) => { e.stopPropagation(); handleDeleteTransaction(tx.id); }} className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 hover:bg-rose-500/10 transition-colors" title="Delete"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
                       </div>
                     ) : (

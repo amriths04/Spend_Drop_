@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
   const [signInError, setSignInError] = useState<string | null>(null);
-  const [signOutCallbacks, setSignOutCallbacks] = useState<(() => void)[]>([]);
+  const signOutCallbacks = useRef<(() => void)[]>([]);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
@@ -71,11 +71,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOutUser = async () => {
     await supabase.auth.signOut();
     setUser(null);
-    signOutCallbacks.forEach(cb => cb());
+    signOutCallbacks.current.forEach(cb => cb());
   };
 
   const onSignOut = (callback: () => void) => {
-    setSignOutCallbacks(prev => [...prev, callback]);
+    signOutCallbacks.current.push(callback);
   };
 
   return (

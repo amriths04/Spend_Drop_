@@ -8,7 +8,6 @@ import { useGroupedDaysStore } from './stores/groupedDaysStore';
 import { Header } from './components/layout/Header';
 const BucketsPage = lazy(() => import('./pages/BucketsPage').then(m => ({ default: m.BucketsPage })));
 const ColumnMapper = lazy(() => import('./components/upload/ColumnMapper').then(m => ({ default: m.ColumnMapper })));
-const TransactionEditor = lazy(() => import('./components/transactions/TransactionEditor').then(m => ({ default: m.TransactionEditor })));
 const RulesPage = lazy(() => import('./pages/RulesPage').then(m => ({ default: m.RulesPage })));
 const MySpace = lazy(() => import('./components/upload/MySpace').then(m => ({ default: m.MySpace })));
 const SpendingOverview = lazy(() => import('./components/charts/SpendingOverview').then(m => ({ default: m.SpendingOverview })));
@@ -112,7 +111,7 @@ function App() {
     setCurrentTab('myspace');
     
     if (result.skipped > 0) {
-      addToast({ message: `Imported ${result.imported} new, skipped ${result.skipped} already-categorized`, type: 'info' });
+      addToast({ message: `Imported ${result.imported} new, skipped ${result.skipped} duplicates`, type: 'info' });
     } else {
       addToast({ message: ToastMessages.IMPORT_COMPLETED, type: 'success' });
     }
@@ -214,9 +213,6 @@ function App() {
         )}
       </main>
 
-      <Suspense fallback={null}>
-        <TransactionEditor />
-      </Suspense>
       <ToastContainer />
       
       {partialMatches && currentMatch && (

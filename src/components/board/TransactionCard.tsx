@@ -5,12 +5,11 @@ import { formatCurrency, formatDate } from '../../lib/dateUtils';
 
 interface TransactionCardProps {
   transaction: Transaction;
-  onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   isDragging?: boolean;
 }
 
-const TransactionCard = React.memo(function TransactionCard({ transaction, onEdit, onDelete, isDragging }: TransactionCardProps) {
+const TransactionCard = React.memo(function TransactionCard({ transaction, onDelete, isDragging }: TransactionCardProps) {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: transaction.id,
     data: { type: 'transaction', transaction },
@@ -42,20 +41,12 @@ const TransactionCard = React.memo(function TransactionCard({ transaction, onEdi
       </div>
       <div className="flex justify-between items-center">
         <span className="text-xs text-gray-500 dark:text-gray-400">{formatDate(transaction.date)}</span>
-        <div className="flex gap-1">
-          <button
-            onClick={(e) => { e.stopPropagation(); onEdit(transaction.id); }}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-600 px-1"
-          >
-            Edit
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); onDelete(transaction.id); }}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-600 px-1"
-          >
-            ×
-          </button>
-        </div>
+        <button
+          onClick={(e) => { e.stopPropagation(); onDelete(transaction.id); }}
+          className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-600 px-1"
+        >
+          ×
+        </button>
       </div>
     </div>
   );

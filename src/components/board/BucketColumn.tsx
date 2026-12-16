@@ -7,11 +7,10 @@ import { formatCurrency } from '../../lib/dateUtils';
 interface BucketColumnProps {
   bucket: Bucket;
   transactions: Transaction[];
-  onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-const BucketColumn = React.memo(function BucketColumn({ bucket, transactions, onEdit, onDelete }: BucketColumnProps) {
+const BucketColumn = React.memo(function BucketColumn({ bucket, transactions, onDelete }: BucketColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: bucket.id,
     data: { type: 'bucket', bucket },
@@ -42,7 +41,6 @@ const BucketColumn = React.memo(function BucketColumn({ bucket, transactions, on
             <TransactionCard
               key={tx.id}
               transaction={tx}
-              onEdit={onEdit}
               onDelete={onDelete}
             />
           ))

@@ -10,6 +10,15 @@ export interface Transaction {
   refNo?: string;
   balance?: number;
   fileId?: string;
+  fingerprint?: string;
+  dedupKey?: string;
+  rowIndex?: number;
+}
+
+export interface GroupedDay {
+  date: string;
+  grouped: boolean;
+  updatedAt: number;
 }
 
 export interface Bucket {

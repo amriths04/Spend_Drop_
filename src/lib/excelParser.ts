@@ -243,7 +243,7 @@ export function mapRowsToTransactions(
         rowErrors.push({ rowIndex: i, field: 'description', value: '', message: 'Missing description and amount' });
       }
 
-      current = { date, description: cleanDesc, rawDescription, debit, credit, category, refNo: refNo || undefined, balance };
+      current = { date, description: cleanDesc, rawDescription, debit, credit, category, refNo: refNo || undefined, balance, rowIndex: i };
 
       if (rowErrors.length > 0) {
         errors.push(...rowErrors);

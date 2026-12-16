@@ -2,13 +2,14 @@ import { create } from 'zustand';
 import { nanoid } from 'nanoid';
 import type { Transaction } from '../types';
 import * as db from '../db';
+import { computeDedupKey } from '../lib/dedup';
 
 interface TransactionState {
   transactions: Transaction[];
   loading: boolean;
 
   loadTransactions: () => Promise<void>;
-  addTransactions: (txs: Omit<Transaction, 'id' | 'bucketId'>[]) => Promise<void>;
+  addTransactions: (txs: Omit<Transaction, 'id' | 'bucketId'>[]) => Promise<{ imported: number; skipped: number; partialMatches?: Array<{ newTx: Omit<Transaction, 'id' | 'bucketId'>; existing: { debit: number; credit: number; id: string; fingerprint: string } }> }>;
   updateTransaction: (id: string, updates: Partial<Transaction>) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
   moveToBucket: (transactionId: string, bucketId: string | null) => Promise<void>;
@@ -30,9 +31,57 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   addTransactions: async (newTxs) => {
-    const withIds: Transaction[] = newTxs.map(t => ({ ...t, id: nanoid(), bucketId: null }));
+    // Compute dedupKeys for all new transactions
+    const dedupKeys = await Promise.all(newTxs.map(t => computeDedupKey({
+      date: t.date,
+      description: t.description,
+      debit: t.debit,
+      credit: t.credit,
+      balance: t.balance,
+    })));
+
+    // Batch check existing dedupKeys
+    const existingDedupKeys = await db.checkDedupKeysExist(dedupKeys);
+
+    // Build partial match queries for date+description pairs
+    const dateDescPairs = newTxs.map(t => ({ date: t.date, description: t.description }));
+    const partialMatchesMap = await db.findPartialMatches(dateDescPairs);
+
+    const withIds: Transaction[] = [];
+    let skipped = 0;
+    let partialMatches: Array<{ newTx: Omit<Transaction, 'id' | 'bucketId'>; existing: { debit: number; credit: number; id: string; fingerprint: string } }> = [];
+
+    for (let i = 0; i < newTxs.length; i++) {
+      const t = newTxs[i];
+      const dedupKey = dedupKeys[i];
+
+      if (existingDedupKeys.has(dedupKey)) {
+        skipped++;
+        continue;
+      }
+
+      // Check for partial match (same date+desc, different amount)
+      const partialKey = `${t.date}|${t.description}`;
+      const existingPartial = partialMatchesMap.get(partialKey);
+      if (existingPartial && (existingPartial.debit !== t.debit || existingPartial.credit !== t.credit)) {
+        partialMatches.push({ newTx: t, existing: existingPartial });
+        continue;
+      }
+
+      existingDedupKeys.add(dedupKey);
+      withIds.push({ ...t, id: nanoid(), bucketId: null, dedupKey });
+    }
+
+    if (withIds.length === 0 && partialMatches.length === 0) return { imported: 0, skipped };
+
+    // If partial matches found, return them for user prompt
+    if (partialMatches.length > 0) {
+      return { imported: 0, skipped, partialMatches };
+    }
+
     await db.putManyTransactions(withIds);
     set(state => ({ transactions: [...state.transactions, ...withIds] }));
+    return { imported: withIds.length, skipped };
   },
 
   updateTransaction: async (id, updates) => {

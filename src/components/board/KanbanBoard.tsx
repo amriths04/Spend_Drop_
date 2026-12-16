@@ -18,7 +18,6 @@ interface KanbanBoardProps {
   transactions: Transaction[];
   buckets: Bucket[];
   onMoveTransaction: (transactionId: string, bucketId: string | null) => void;
-  onEditTransaction: (id: string) => void;
   onDeleteTransaction: (id: string) => void;
 }
 
@@ -26,7 +25,6 @@ export function KanbanBoard({
   transactions,
   buckets,
   onMoveTransaction,
-  onEditTransaction,
   onDeleteTransaction,
 }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -71,7 +69,7 @@ export function KanbanBoard({
 
   const getBucketCount = (bucketId: string | null) => bucketCountMap.get(bucketId) ?? 0;
 
-  const getBucketForTransaction = (tx: Transaction) => bucketMap.get(tx.bucketId ?? null);
+  const getBucketForTransaction = (tx: Transaction) => bucketMap.get(tx.bucketId ?? '');
 
   return (
     <DndContext
@@ -110,7 +108,6 @@ export function KanbanBoard({
                 >
                   <TransactionCard
                     transaction={tx}
-                    onEdit={onEditTransaction}
                     onDelete={onDeleteTransaction}
                   />
                 </div>
@@ -123,7 +120,6 @@ export function KanbanBoard({
         {activeTransaction ? (
           <TransactionCard
             transaction={activeTransaction}
-            onEdit={onEditTransaction}
             onDelete={onDeleteTransaction}
             isDragging
           />

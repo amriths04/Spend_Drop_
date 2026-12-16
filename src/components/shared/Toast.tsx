@@ -12,16 +12,27 @@ interface ToastState {
   removeToast: (id: string) => void;
 }
 
+const timeouts = new Map<string, ReturnType<typeof setTimeout>>();
+
 export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   addToast: (toast) => {
     const id = crypto.randomUUID();
     set(state => ({ toasts: [...state.toasts, { ...toast, id }] }));
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      timeouts.delete(id);
       set(state => ({ toasts: state.toasts.filter(t => t.id !== id) }));
     }, 3000);
+    timeouts.set(id, timer);
   },
-  removeToast: (id) => set(state => ({ toasts: state.toasts.filter(t => t.id !== id) })),
+  removeToast: (id) => {
+    const timer = timeouts.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      timeouts.delete(id);
+    }
+    set(state => ({ toasts: state.toasts.filter(t => t.id !== id) }));
+  },
 }));
 
 export function ToastContainer() {

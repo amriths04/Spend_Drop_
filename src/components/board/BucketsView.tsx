@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import type { Transaction, Bucket } from '../../types';
-import { TransactionCard } from './TransactionCard';
+import TransactionCard from './TransactionCard';
 import { BucketVisual } from '../shared/BucketVisual';
 import BucketCard from '../shared/Bucket';
 import { useBucketStore } from '../../stores/bucketStore';
@@ -28,7 +28,6 @@ interface BucketsViewProps {
   transactions: Transaction[];
   buckets: Bucket[];
   onMoveTransaction: (transactionId: string, bucketId: string | null) => void;
-  onEditTransaction: (id: string) => void;
   onDeleteTransaction: (id: string) => void;
 }
 
@@ -36,7 +35,6 @@ export function BucketsView({
   transactions,
   buckets,
   onMoveTransaction,
-  onEditTransaction,
   onDeleteTransaction,
 }: BucketsViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -212,7 +210,6 @@ export function BucketsView({
                 <TransactionCard
                   key={tx.id}
                   transaction={tx}
-                  onEdit={onEditTransaction}
                   onDelete={onDeleteTransaction}
                 />
               ))
@@ -306,7 +303,6 @@ export function BucketsView({
         {activeTransaction ? (
           <TransactionCard
             transaction={activeTransaction}
-            onEdit={onEditTransaction}
             onDelete={onDeleteTransaction}
             isDragging
           />

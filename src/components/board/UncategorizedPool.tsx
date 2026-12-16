@@ -1,14 +1,13 @@
 import { useDroppable } from '@dnd-kit/core';
 import type { Transaction } from '../../types';
-import { TransactionCard } from './TransactionCard';
+import TransactionCard from './TransactionCard';
 
 interface UncategorizedPoolProps {
   transactions: Transaction[];
-  onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export function UncategorizedPool({ transactions, onEdit, onDelete }: UncategorizedPoolProps) {
+export function UncategorizedPool({ transactions, onDelete }: UncategorizedPoolProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: 'uncategorized',
     data: { type: 'bucket', bucket: null },
@@ -33,7 +32,6 @@ export function UncategorizedPool({ transactions, onEdit, onDelete }: Uncategori
             <TransactionCard
               key={tx.id}
               transaction={tx}
-              onEdit={onEdit}
               onDelete={onDelete}
             />
           ))
