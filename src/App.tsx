@@ -31,7 +31,7 @@ interface PartialMatch {
 }
 
 function App() {
-  const [currentTab, setCurrentTab] = useState<Tab>('myspace');
+  const [currentTab, setCurrentTab] = useState<Tab>('buckets');
   const [showMapper, setShowMapper] = useState(false);
   const [parsedSheet, setParsedSheet] = useState<ParsedSheet | null>(null);
   const [columnMapping, setColumnMapping] = useState<ColumnMapping | null>(null);
