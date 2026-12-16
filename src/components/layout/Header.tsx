@@ -5,12 +5,12 @@ import { useBucketStore } from '../../stores/bucketStore';
 import { exportToExcel, exportToCSV } from '../../lib/exporter';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 
 type Tab = 'myspace' | 'buckets' | 'rules' | 'charts' | 'help' | 'calendar' | 'profile';
 
 interface HeaderProps {
   currentTab: Tab;
-  onTabChange: (tab: Tab) => void;
 }
 
 function useClock() {
@@ -32,9 +32,10 @@ const NAV_ITEMS: { id: Tab; label: string; icon: string }[] = [
   { id: 'profile', label: 'Profile', icon: '👤' },
 ];
 
-export function Header({ currentTab, onTabChange }: HeaderProps) {
+export function Header({ currentTab }: HeaderProps) {
   const { transactions } = useTransactionStore();
   const { buckets } = useBucketStore();
+  const navigate = useNavigate();
   const now = useClock();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -55,7 +56,7 @@ export function Header({ currentTab, onTabChange }: HeaderProps) {
   };
 
   const handleNavClick = (tab: Tab) => {
-    onTabChange(tab);
+    navigate(`/${tab}`);
     setDrawerOpen(false);
   };
 
@@ -82,7 +83,7 @@ export function Header({ currentTab, onTabChange }: HeaderProps) {
               size="xs"
               variant="glass"
               active={currentTab === item.id}
-              onClick={() => onTabChange(item.id)}
+              onClick={() => navigate(`/${item.id}`)}
             >
               {item.label}
             </Button>

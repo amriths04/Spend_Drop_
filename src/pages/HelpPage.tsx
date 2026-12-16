@@ -3,13 +3,10 @@ import { Button } from '../components/shared/Button';
 import { DEFAULT_RULE_GROUPS } from '../data/rulePresets';
 import { useBucketStore } from '../stores/bucketStore';
 import { useTransactionStore } from '../stores/transactionStore';
+import { useNavigate } from 'react-router-dom';
 
 type AppTab = 'myspace' | 'buckets' | 'rules' | 'charts' | 'help';
 type HelpSection = 'myspace' | 'buckets' | 'rules' | 'charts' | 'export' | 'tips';
-
-interface HelpPageProps {
-  onNavigate?: (tab: AppTab) => void;
-}
 
 interface SectionMeta {
   id: HelpSection;
@@ -77,9 +74,10 @@ const COLUMN_MAPPING_ROWS = [
   { field: 'Category', required: false, examples: 'Category, Type, Transaction Type' },
 ];
 
-export function HelpPage({ onNavigate }: HelpPageProps) {
+export function HelpPage() {
   const [activeSection, setActiveSection] = useState<HelpSection>('myspace');
   const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
 
   const transactions = useTransactionStore((state) => state.transactions);
   const presets = useBucketStore((state) => state.presets);
@@ -97,7 +95,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
   const currentMeta = SECTIONS.find((s) => s.id === activeSection) ?? SECTIONS[0];
 
   const jumpTo = (tab: Exclude<AppTab, 'help'>) => {
-    onNavigate?.(tab);
+    navigate(`/${tab}`);
   };
 
   const renderSection = (section: HelpSection) => {
@@ -288,9 +286,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
               {!transactions.length && (
                 <div className="mb-4 p-3 rounded-xl border border-blue-500/20 bg-blue-500/10 text-sm text-slate-800 dark:text-blue-200 flex items-center justify-between gap-3">
                   <span>No transactions loaded yet — upload a statement in My Space to see your financial analytics.</span>
-                  {onNavigate && (
-                    <Button size="xs" onClick={() => jumpTo('myspace')}>Go to My Space</Button>
-                  )}
+                  <Button size="xs" onClick={() => jumpTo('myspace')}>Go to My Space</Button>
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -502,7 +498,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
                 </p>
               </div>
             </div>
-            {currentMeta.targetTab && onNavigate && (
+            {currentMeta.targetTab && (
               <Button size="sm" onClick={() => jumpTo(currentMeta.targetTab!)}>
                 {currentMeta.targetLabel} →
               </Button>

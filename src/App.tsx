@@ -1,4 +1,5 @@
 import { useEffect, useState, Suspense, lazy } from 'react';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { ToastMessages } from './utils/toastMessages';
 import { useTransactionStore } from './stores/transactionStore';
 import { useBucketStore } from './stores/bucketStore';
@@ -31,13 +32,15 @@ interface PartialMatch {
 }
 
 function App() {
-  const [currentTab, setCurrentTab] = useState<Tab>('buckets');
+  const navigate = useNavigate();
   const [showMapper, setShowMapper] = useState(false);
   const [parsedSheet, setParsedSheet] = useState<ParsedSheet | null>(null);
   const [columnMapping, setColumnMapping] = useState<ColumnMapping | null>(null);
   const [pendingFile, setPendingFile] = useState<{ name: string; size: number; type: string; data: ArrayBuffer; mapping: ColumnMapping } | null>(null);
   const [partialMatches, setPartialMatches] = useState<PartialMatch[] | null>(null);
   const [resolvingIndex, setResolvingIndex] = useState(0);
+  const location = useLocation();
+  const currentTab = (location.pathname.replace(/^\//, '') || 'buckets') as Tab;
 
   const { loadTransactions, transactions, addTransactions, clearAllTransactions } = useTransactionStore();
   const { loadBuckets, loadRules, buckets, clearBuckets } = useBucketStore();
@@ -108,7 +111,7 @@ function App() {
     setParsedSheet(null);
     setColumnMapping(null);
     setShowMapper(false);
-    setCurrentTab('myspace');
+    navigate('/buckets');
     
     if (result.skipped > 0) {
       addToast({ message: `Imported ${result.imported} new, skipped ${result.skipped} duplicates`, type: 'info' });
@@ -150,7 +153,7 @@ function App() {
       setParsedSheet(null);
       setColumnMapping(null);
       setShowMapper(false);
-      setCurrentTab('myspace');
+      navigate('/buckets');
       addToast({ message: ToastMessages.IMPORT_COMPLETED, type: 'success' });
     } else {
       setResolvingIndex(nextIndex);
@@ -169,7 +172,7 @@ function App() {
 
   return (
     <div className="h-dvh flex flex-col overflow-hidden bg-gradient-to-br from-white via-blue-100/85 to-indigo-100/80 dark:from-slate-950 dark:via-blue-950 dark:to-slate-900">
-      <Header currentTab={currentTab} onTabChange={setCurrentTab} />
+      <Header currentTab={currentTab} />
       <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-pt-14 md:scroll-pt-16">
         {showMapper && parsedSheet && columnMapping && (
           <Suspense fallback={null}>
@@ -182,33 +185,16 @@ function App() {
         )}
         {!showMapper && (
           <Suspense fallback={<div className="flex items-center justify-center h-full text-slate-500">Loading…</div>}>
-            <>
-            {currentTab === 'myspace' && (
-              <MySpace
-                onParsed={handleParsed}
-                file={file}
-                onDeleteFile={handleDeleteFile}
-              />
-            )}
-            {currentTab === 'buckets' && (
-              <BucketsPage />
-            )}
-            {currentTab === 'rules' && (
-              <RulesPage />
-            )}
-            {currentTab === 'charts' && (
-              <SpendingOverview transactions={transactions} buckets={buckets} />
-            )}
-            {currentTab === 'help' && (
-              <HelpPage onNavigate={setCurrentTab} />
-            )}
-            {currentTab === 'calendar' && (
-              <CalendarPage />
-            )}
-            {currentTab === 'profile' && (
-              <ProfilePage />
-            )}
-            </>
+            <Routes>
+              <Route index element={<Navigate to="/buckets" replace />} />
+              <Route path="myspace" element={<MySpace onParsed={handleParsed} file={file} onDeleteFile={handleDeleteFile} />} />
+              <Route path="buckets" element={<BucketsPage />} />
+              <Route path="rules" element={<RulesPage />} />
+              <Route path="charts" element={<SpendingOverview transactions={transactions} buckets={buckets} />} />
+              <Route path="help" element={<HelpPage />} />
+              <Route path="calendar" element={<CalendarPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+            </Routes>
           </Suspense>
         )}
       </main>
