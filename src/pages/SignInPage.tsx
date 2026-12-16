@@ -37,7 +37,7 @@ export function SignInPage() {
         )}
 
         <Button
-          variant="secondary"
+          variant="primary"
           size="lg"
           className="w-full"
           onClick={handleSignIn}
@@ -46,7 +46,6 @@ export function SignInPage() {
             <svg
               className="w-4 h-4"
               viewBox="0 0 24 24"
-              fill="currentColor"
             >
               <path
                 fill="#4285F4"
