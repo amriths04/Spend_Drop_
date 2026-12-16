@@ -37,7 +37,7 @@ export function SignInPage() {
         )}
 
         <Button
-          variant="primary"
+          variant="secondary"
           size="lg"
           className="w-full"
           onClick={handleSignIn}
