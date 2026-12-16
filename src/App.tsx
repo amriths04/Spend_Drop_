@@ -15,6 +15,7 @@ const SpendingOverview = lazy(() => import('./components/charts/SpendingOverview
 const HelpPage = lazy(() => import('./pages/HelpPage').then(m => ({ default: m.HelpPage })));
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(m => ({ default: m.CalendarPage })));
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const SignInPage = lazy(() => import('./pages/SignInPage').then(m => ({ default: m.SignInPage })));
 import { ToastContainer } from './components/shared/Toast';
 import { useToastStore } from './components/shared/Toast';
 import { Modal } from './components/shared/Modal';
@@ -47,7 +48,7 @@ function App() {
   const { darkMode } = useUIStore();
   const { loadFiles, file, deleteFile, clearFiles } = useFileStore();
   const { loadGroupedDays, clearGroupedDays } = useGroupedDaysStore();
-  const { user, onSignOut } = useAuth();
+  const { user, loading, onSignOut } = useAuth();
 
   useEffect(() => {
     if (!user) return;
@@ -185,16 +186,30 @@ function App() {
         )}
         {!showMapper && (
           <Suspense fallback={<div className="flex items-center justify-center h-full text-slate-500">Loading…</div>}>
-            <Routes>
-              <Route index element={<Navigate to="/buckets" replace />} />
-              <Route path="myspace" element={<MySpace onParsed={handleParsed} file={file} onDeleteFile={handleDeleteFile} />} />
-              <Route path="buckets" element={<BucketsPage />} />
-              <Route path="rules" element={<RulesPage />} />
-              <Route path="charts" element={<SpendingOverview transactions={transactions} buckets={buckets} />} />
-              <Route path="help" element={<HelpPage />} />
-              <Route path="calendar" element={<CalendarPage />} />
-              <Route path="profile" element={<ProfilePage />} />
-            </Routes>
+            {loading ? (
+              <div className="flex items-center justify-center h-full">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm">Loading session…</p>
+                </div>
+              </div>
+            ) : !user ? (
+              <Routes>
+                <Route path="signin" element={<SignInPage />} />
+                <Route path="*" element={<Navigate to="/signin" replace />} />
+              </Routes>
+            ) : (
+              <Routes>
+                <Route index element={<Navigate to="/buckets" replace />} />
+                <Route path="myspace" element={<MySpace onParsed={handleParsed} file={file} onDeleteFile={handleDeleteFile} />} />
+                <Route path="buckets" element={<BucketsPage />} />
+                <Route path="rules" element={<RulesPage />} />
+                <Route path="charts" element={<SpendingOverview transactions={transactions} buckets={buckets} />} />
+                <Route path="help" element={<HelpPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+              </Routes>
+            )}
           </Suspense>
         )}
       </main>
