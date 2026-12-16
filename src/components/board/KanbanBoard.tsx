@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -11,7 +11,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import type { Transaction, Bucket } from '../../types';
-import { TransactionCard } from './TransactionCard';
+import TransactionCard from './TransactionCard';
 import { BucketVisual } from '../shared/BucketVisual';
 
 interface KanbanBoardProps {
@@ -57,13 +57,21 @@ export function KanbanBoard({
 
   const activeTransaction = activeId ? transactions.find(t => t.id === activeId) : null;
 
-  const sortedBuckets = [...buckets].sort((a, b) => a.order - b.order);
+  const sortedBuckets = useMemo(() => [...buckets].sort((a, b) => a.order - b.order), [buckets]);
 
-  const getBucketCount = (bucketId: string | null) => {
-    return transactions.filter(t => t.bucketId === bucketId).length;
-  };
+  const bucketCountMap = useMemo(() => {
+    const map = new Map<string | null, number>();
+    for (const tx of transactions) {
+      map.set(tx.bucketId, (map.get(tx.bucketId) ?? 0) + 1);
+    }
+    return map;
+  }, [transactions]);
 
-  const getBucketForTransaction = (tx: Transaction) => buckets.find(b => b.id === tx.bucketId);
+  const bucketMap = useMemo(() => new Map(buckets.map(b => [b.id, b])), [buckets]);
+
+  const getBucketCount = (bucketId: string | null) => bucketCountMap.get(bucketId) ?? 0;
+
+  const getBucketForTransaction = (tx: Transaction) => bucketMap.get(tx.bucketId ?? null);
 
   return (
     <DndContext

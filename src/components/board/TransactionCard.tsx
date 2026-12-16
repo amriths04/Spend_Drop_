@@ -1,3 +1,4 @@
+import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import type { Transaction } from '../../types';
 import { formatCurrency, formatDate } from '../../lib/dateUtils';
@@ -9,7 +10,7 @@ interface TransactionCardProps {
   isDragging?: boolean;
 }
 
-export function TransactionCard({ transaction, onEdit, onDelete, isDragging }: TransactionCardProps) {
+const TransactionCard = React.memo(function TransactionCard({ transaction, onEdit, onDelete, isDragging }: TransactionCardProps) {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: transaction.id,
     data: { type: 'transaction', transaction },
@@ -58,4 +59,6 @@ export function TransactionCard({ transaction, onEdit, onDelete, isDragging }: T
       </div>
     </div>
   );
-}
+});
+
+export default TransactionCard;

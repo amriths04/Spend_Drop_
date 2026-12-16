@@ -5,15 +5,19 @@ import {
   eachDayOfInterval, addMonths, subMonths, isSameMonth, isToday,
 } from 'date-fns';
 import { useTransactionStore } from '../stores/transactionStore';
+import { useBucketStore } from '../stores/bucketStore';
 import { useGroupedDaysStore } from '../stores/groupedDaysStore';
 
 const inrFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
 export function CalendarView() {
   const transactions = useTransactionStore(s => s.transactions);
+  const { buckets } = useBucketStore();
   const { loadGroupedDays, isGrouped, toggleGrouped, autoMarkGrouped } = useGroupedDaysStore();
   const [month, setMonth] = useState(new Date());
   const [selected, setSelected] = useState<Date | null>(null);
+
+  const bucketColorById = useMemo(() => new Map(buckets.map(b => [b.id, b.color])), [buckets]);
 
   useEffect(() => {
     loadGroupedDays();
@@ -35,7 +39,6 @@ export function CalendarView() {
     return map;
   }, [transactions]);
 
-  // Auto-mark days as grouped when all transactions have bucketId
   useEffect(() => {
     for (const [date, txs] of Object.entries(byDate)) {
       const allCategorized = txs.length > 0 && txs.every(t => t.bucketId !== null);
@@ -89,25 +92,42 @@ export function CalendarView() {
             const dayGrouped = isGrouped(key);
             const dayTxns = byDate[key];
             return (
-              <div key={key} className="relative">
+              <div key={key} className="relative min-w-0">
                 <button
                   onClick={() => setSelected(day)}
-                  className={`min-h-[76px] sm:min-h-[96px] rounded-xl border border-black/10 dark:border-white/10 bg-white/[0.70] dark:bg-white/[0.08] hover:bg-white/90 dark:hover:bg-white/[0.08] p-1.5 sm:p-2 text-left min-w-0 w-full ${!inMonth ? 'opacity-40' : ''} ${today ? 'ring-2 ring-indigo-500' : ''} ${dayGrouped ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/50 dark:bg-emerald-900/20' : ''}`}
+                  className={`min-h-[76px] sm:min-h-[96px] rounded-xl border border-black/10 dark:border-white/10 bg-white/[0.70] dark:bg-white/[0.08] hover:bg-white/90 dark:hover:bg-white/[0.08] p-1.5 sm:p-2 text-left min-w-0 w-full flex flex-col ${!inMonth ? 'opacity-40' : ''} ${today ? 'ring-2 ring-indigo-500' : ''} ${dayGrouped ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/50 dark:bg-emerald-900/20' : ''}`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between mb-1">
                     <div className="text-xs sm:text-sm font-medium text-slate-900 dark:text-white">{format(day, 'd')}</div>
                     {dayGrouped && (
                       <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">✓</span>
                     )}
                   </div>
+                  {dayTxns && inMonth && dayTxns.length > 0 && (
+                    <div className="flex-1 max-h-[100px] overflow-y-auto px-0.5 mb-1 space-y-0.5">
+                      {dayTxns.map(tx => {
+                        const color = tx.bucketId ? bucketColorById.get(tx.bucketId) : undefined;
+                        const dotColor = color ?? '#9ca3af';
+                        return (
+                          <div key={tx.id} className="flex items-center gap-1.5 px-1 py-0.5 text-[10px]">
+                            <div className="w-1.5 h-1.5 rounded-full border border-black/10 dark:border-white/10" style={{ backgroundColor: dotColor }} />
+                            <span className="truncate min-w-0 text-slate-600 dark:text-white/60" title={tx.rawDescription ?? tx.description}>{tx.description}</span>
+                            <span className={`ml-auto tabular-nums ${tx.credit >= tx.debit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                              {tx.credit >= tx.debit ? '+' : '-'}{fmt(tx.credit - tx.debit || tx.debit - tx.credit)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                   {net !== undefined && inMonth && (
-                    <div className={`text-[10px] sm:text-xs tabular-nums mt-1 ${net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    <div className={`text-[10px] sm:text-xs tabular-nums ${net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {net >= 0 ? '+' : '-'}{fmt(net)}
                     </div>
                   )}
-                  {dayTxns && inMonth && (
-                    <div className="text-[10px] text-slate-500 dark:text-white/50 mt-0.5">{dayTxns.length} tx</div>
-                  )}
+                  {!dayTxns || dayTxns.length === 0 ? (
+                    <div className="text-[10px] text-slate-400 dark:text-white/30">—</div>
+                  ) : null}
                 </button>
                 {dayTxns && inMonth && (
                   <button
@@ -142,14 +162,21 @@ export function CalendarView() {
               <p className="text-sm text-slate-500 dark:text-white/50">No transactions.</p>
             ) : (
               <ul className="space-y-2">
-                {selectedTx.map(t => (
-                  <li key={t.id} className="flex justify-between text-sm">
-                    <span className="truncate min-w-0">{t.description}</span>
-                    <span className={`tabular-nums ml-2 ${t.credit >= t.debit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                      {t.credit >= t.debit ? '+' : '-'}{fmt(t.credit - t.debit || t.debit - t.credit)}
-                    </span>
-                  </li>
-                ))}
+                {selectedTx.map(t => {
+                  const color = t.bucketId ? bucketColorById.get(t.bucketId) : undefined;
+                  const dotColor = color ?? '#9ca3af';
+                  return (
+                    <li key={t.id} className="flex justify-between items-center text-sm">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: dotColor }} />
+                        <span className="truncate min-w-0">{t.description}</span>
+                      </div>
+                      <span className={`tabular-nums ml-2 ${t.credit >= t.debit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                        {t.credit >= t.debit ? '+' : '-'}{fmt(t.credit - t.debit || t.debit - t.credit)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
             <button onClick={() => setSelected(null)} className="mt-4 px-3 py-1.5 rounded border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/10">Close</button>

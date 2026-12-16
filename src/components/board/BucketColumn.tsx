@@ -1,6 +1,7 @@
+import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import type { Transaction, Bucket } from '../../types';
-import { TransactionCard } from './TransactionCard';
+import TransactionCard from './TransactionCard';
 import { formatCurrency } from '../../lib/dateUtils';
 
 interface BucketColumnProps {
@@ -10,13 +11,13 @@ interface BucketColumnProps {
   onDelete: (id: string) => void;
 }
 
-export function BucketColumn({ bucket, transactions, onEdit, onDelete }: BucketColumnProps) {
+const BucketColumn = React.memo(function BucketColumn({ bucket, transactions, onEdit, onDelete }: BucketColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: bucket.id,
     data: { type: 'bucket', bucket },
   });
 
-  const totalDebit = transactions.reduce((sum, t) => sum + t.debit, 0);
+  const totalDebit = React.useMemo(() => transactions.reduce((sum, t) => sum + t.debit, 0), [transactions]);
 
   return (
     <div
@@ -49,4 +50,6 @@ export function BucketColumn({ bucket, transactions, onEdit, onDelete }: BucketC
       </div>
     </div>
   );
-}
+});
+
+export default BucketColumn;

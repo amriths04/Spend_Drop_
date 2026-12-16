@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Transaction, Bucket } from '../../types';
 import { formatCurrency } from '../../lib/dateUtils';
@@ -18,43 +18,47 @@ function formatDate(dateStr: string) {
   });
 }
 
-export function BucketBreakdown({ transactions, buckets }: BucketBreakdownProps) {
+export const BucketBreakdown = React.memo(function BucketBreakdown({ transactions, buckets }: BucketBreakdownProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
-  const uncategorized = transactions.filter(t => t.bucketId === null);
-  const uncatDebit = uncategorized.reduce((s, t) => s + t.debit, 0);
-  const uncatCredit = uncategorized.reduce((s, t) => s + t.credit, 0);
+  const uncategorized = React.useMemo(() => transactions.filter(t => t.bucketId === null), [transactions]);
+  const uncatDebit = React.useMemo(() => uncategorized.reduce((s, t) => s + t.debit, 0), [uncategorized]);
+  const uncatCredit = React.useMemo(() => uncategorized.reduce((s, t) => s + t.credit, 0), [uncategorized]);
 
-  const bucketData = buckets.map(bucket => {
-    const txs = transactions
-      .filter(t => t.bucketId === bucket.id)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    const debit = txs.reduce((s, t) => s + t.debit, 0);
-    const credit = txs.reduce((s, t) => s + t.credit, 0);
-    const net = credit - debit;
-    return { bucket, txs, debit, credit, net, key: bucket.id };
-  }).filter(d => d.txs.length > 0 || d.debit > 0 || d.credit > 0);
+  const bucketData = React.useMemo(() => {
+    const data = buckets.map(bucket => {
+      const txs = transactions
+        .filter(t => t.bucketId === bucket.id)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      const debit = txs.reduce((s, t) => s + t.debit, 0);
+      const credit = txs.reduce((s, t) => s + t.credit, 0);
+      const net = credit - debit;
+      return { bucket, txs, debit, credit, net, key: bucket.id };
+    }).filter(d => d.txs.length > 0 || d.debit > 0 || d.credit > 0);
 
-  if (uncategorized.length > 0) {
-    bucketData.push({
-      bucket: {
-        id: '__uncategorized__',
-        name: 'Uncategorized',
-        emoji: '📂',
-        color: '#94a3b8',
-        order: Number.MAX_SAFE_INTEGER,
-        isDefault: false,
-      },
-      txs: [...uncategorized].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      ),
-      debit: uncatDebit,
-      credit: uncatCredit,
-      net: uncatCredit - uncatDebit,
-      key: '__uncategorized__',
-    });
-  }
+    if (uncategorized.length > 0) {
+      data.push({
+        bucket: {
+          id: '__uncategorized__',
+          name: 'Uncategorized',
+          emoji: '📂',
+          color: '#94a3b8',
+          order: Number.MAX_SAFE_INTEGER,
+          isDefault: false,
+        },
+        txs: [...uncategorized].sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        ),
+        debit: uncatDebit,
+        credit: uncatCredit,
+        net: uncatCredit - uncatDebit,
+        key: '__uncategorized__',
+      });
+    }
+
+    return data;
+  }, [transactions, buckets, uncategorized, uncatDebit, uncatCredit]);
 
   const selected = bucketData.find(d => d.key === openId) ?? null;
 
@@ -256,4 +260,4 @@ export function BucketBreakdown({ transactions, buckets }: BucketBreakdownProps)
         )}
     </div>
   );
-}
+});

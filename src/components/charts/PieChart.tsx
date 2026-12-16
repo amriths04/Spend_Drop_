@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   PieChart,
   Pie,
@@ -48,30 +49,34 @@ const renderCustomLabel = ({
   );
 };
 
-export function SpendingPieChart({ transactions, buckets }: SpendingPieChartProps) {
-  const totalDebit = transactions.reduce((s, t) => s + t.debit, 0);
+export const SpendingPieChart = React.memo(function SpendingPieChart({ transactions, buckets }: SpendingPieChartProps) {
+  const totalDebit = React.useMemo(() => transactions.reduce((s, t) => s + t.debit, 0), [transactions]);
 
-  const bucketData = buckets.map(bucket => {
-    const txs = transactions.filter(t => t.bucketId === bucket.id);
-    const total = txs.reduce((s, t) => s + t.debit, 0);
-    return {
-      name: `${bucket.emoji} ${bucket.name}`,
-      value: total,
-      color: bucket.color,
-      pct: totalDebit > 0 ? (total / totalDebit) * 100 : 0,
-    };
-  }).filter(d => d.value > 0);
+  const bucketData = React.useMemo(() => {
+    const data = buckets.map(bucket => {
+      const txs = transactions.filter(t => t.bucketId === bucket.id);
+      const total = txs.reduce((s, t) => s + t.debit, 0);
+      return {
+        name: `${bucket.emoji} ${bucket.name}`,
+        value: total,
+        color: bucket.color,
+        pct: totalDebit > 0 ? (total / totalDebit) * 100 : 0,
+      };
+    }).filter(d => d.value > 0);
 
-  // Uncategorized debit
-  const uncatDebit = transactions.filter(t => t.bucketId === null).reduce((s, t) => s + t.debit, 0);
-  if (uncatDebit > 0) {
-    bucketData.push({
-      name: '📂 Uncategorized',
-      value: uncatDebit,
-      color: '#94a3b8',
-      pct: totalDebit > 0 ? (uncatDebit / totalDebit) * 100 : 0,
-    });
-  }
+    // Uncategorized debit
+    const uncatDebit = transactions.filter(t => t.bucketId === null).reduce((s, t) => s + t.debit, 0);
+    if (uncatDebit > 0) {
+      data.push({
+        name: '📂 Uncategorized',
+        value: uncatDebit,
+        color: '#94a3b8',
+        pct: totalDebit > 0 ? (uncatDebit / totalDebit) * 100 : 0,
+      });
+    }
+
+    return data;
+  }, [transactions, buckets, totalDebit]);
 
   if (bucketData.length === 0) {
     return (
@@ -114,4 +119,4 @@ export function SpendingPieChart({ transactions, buckets }: SpendingPieChartProp
       </PieChart>
     </ResponsiveContainer>
   );
-}
+});

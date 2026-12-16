@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import type { Transaction, Bucket } from '../../types';
 import { formatCurrency } from '../../lib/dateUtils';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -63,8 +63,8 @@ function getWeekInfo(dateStr: string) {
   return { year, month, monthLabel, weekOfMonth, weekKey, weekLabel };
 }
 
-export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarChartProps) {
-  const debitTxns = transactions.filter(t => t.debit > 0);
+export const WeeklySpendBarChart = React.memo(function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarChartProps) {
+  const debitTxns = React.useMemo(() => transactions.filter(t => t.debit > 0), [transactions]);
 
   if (debitTxns.length === 0) {
     return (
@@ -74,64 +74,69 @@ export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarCha
     );
   }
 
-  const bucketMap = new Map(buckets.map(b => [b.id, b]));
+  const bucketMap = React.useMemo(() => new Map(buckets.map(b => [b.id, b])), [buckets]);
 
-  const weeklyDataMap = new Map<string, Map<string, number>>();
-  const monthOrderMap = new Map<string, number>();
+  const { weeklyDataMap, monthOrderMap } = React.useMemo(() => {
+    const weeklyDataMap = new Map<string, Map<string, number>>();
+    const monthOrderMap = new Map<string, number>();
+    debitTxns.forEach(t => {
+      const { monthLabel, weekKey, weekLabel, year, month } = getWeekInfo(t.date);
+      const monthYearKey = `${year}-${month.toString().padStart(2, '0')}`;
+      if (!monthOrderMap.has(monthYearKey)) {
+        monthOrderMap.set(monthYearKey, year * 12 + month);
+      }
+      const bucketId = t.bucketId ?? '__uncategorized__';
+      if (!weeklyDataMap.has(weekKey)) {
+        weeklyDataMap.set(weekKey, new Map());
+      }
+      const weekMap = weeklyDataMap.get(weekKey)!;
+      weekMap.set(bucketId, (weekMap.get(bucketId) || 0) + t.debit);
+      (weekMap as any).__monthLabel = monthLabel;
+      (weekMap as any).__weekLabel = weekLabel;
+      (weekMap as any).__monthYearKey = monthYearKey;
+    });
+    return { weeklyDataMap, monthOrderMap };
+  }, [debitTxns]);
 
-  debitTxns.forEach(t => {
-    const { monthLabel, weekKey, weekLabel, year, month } = getWeekInfo(t.date);
-    const monthYearKey = `${year}-${month.toString().padStart(2, '0')}`;
-    
-    if (!monthOrderMap.has(monthYearKey)) {
-      monthOrderMap.set(monthYearKey, year * 12 + month);
-    }
-
-    const bucketId = t.bucketId ?? '__uncategorized__';
-    if (!weeklyDataMap.has(weekKey)) {
-      weeklyDataMap.set(weekKey, new Map());
-    }
-    const weekMap = weeklyDataMap.get(weekKey)!;
-    weekMap.set(bucketId, (weekMap.get(bucketId) || 0) + t.debit);
-    
-    (weekMap as any).__monthLabel = monthLabel;
-    (weekMap as any).__weekLabel = weekLabel;
-    (weekMap as any).__monthYearKey = monthYearKey;
-  });
-
-  const sortedWeekKeys = Array.from(weeklyDataMap.keys()).sort((a, b) => {
+  const sortedWeekKeys = React.useMemo(() => Array.from(weeklyDataMap.keys()).sort((a, b) => {
     const aData = weeklyDataMap.get(a)!;
     const bData = weeklyDataMap.get(b)!;
     const aOrder = monthOrderMap.get((aData as any).__monthYearKey) || 0;
     const bOrder = monthOrderMap.get((bData as any).__monthYearKey) || 0;
     if (aOrder !== bOrder) return aOrder - bOrder;
     return a.localeCompare(b);
-  });
+  }), [weeklyDataMap, monthOrderMap]);
 
-  const activeBucketIds = new Set<string>();
-  sortedWeekKeys.forEach(week => {
-    weeklyDataMap.get(week)?.forEach((_, bucketId) => activeBucketIds.add(bucketId));
-  });
+  const activeBucketIds = React.useMemo(() => {
+    const ids = new Set<string>();
+    sortedWeekKeys.forEach(week => {
+      weeklyDataMap.get(week)?.forEach((_, bucketId) => ids.add(bucketId));
+    });
+    return ids;
+  }, [sortedWeekKeys, weeklyDataMap]);
 
-  const bucketColors = new Map<string, string>();
-  activeBucketIds.forEach(id => {
-    if (id === '__uncategorized__') {
-      bucketColors.set(id, '#94a3b8');
-    } else {
-      bucketColors.set(id, bucketMap.get(id)?.color || '#6366f1');
-    }
-  });
+  const bucketColors = React.useMemo(() => {
+    const colors = new Map<string, string>();
+    activeBucketIds.forEach(id => {
+      if (id === '__uncategorized__') {
+        colors.set(id, '#94a3b8');
+      } else {
+        colors.set(id, bucketMap.get(id)?.color || '#6366f1');
+      }
+    });
+    return colors;
+  }, [activeBucketIds, bucketMap]);
 
-  const bucketEntries = Array.from(activeBucketIds).map(id => {
+  const bucketEntries = React.useMemo(() => Array.from(activeBucketIds).map(id => {
     const bucket = bucketMap.get(id);
     return {
       id,
       name: bucket ? `${bucket.emoji} ${bucket.name}` : '📂 Uncategorized',
       color: bucketColors.get(id)!,
     };
-  });
+  }), [activeBucketIds, bucketMap, bucketColors]);
 
-  const chartData = sortedWeekKeys.map((weekKey) => {
+  const chartData = React.useMemo(() => sortedWeekKeys.map((weekKey) => {
     const weekMap = weeklyDataMap.get(weekKey)!;
     const monthLabel = (weekMap as any).__monthLabel;
     const weekLabel = (weekMap as any).__weekLabel;
@@ -146,9 +151,9 @@ export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarCha
       entry[id] = weekMap.get(id) || 0;
     });
     return entry;
-  });
+  }), [sortedWeekKeys, weeklyDataMap, activeBucketIds]);
 
-  const monthGroups = chartData.reduce<{ monthLabel: string; startIndex: number; endIndex: number }[]>((acc, entry, i) => {
+  const monthGroups = React.useMemo(() => chartData.reduce<{ monthLabel: string; startIndex: number; endIndex: number }[]>((acc, entry, i) => {
     const last = acc[acc.length - 1];
     if (last && last.monthLabel === entry.monthLabel) {
       last.endIndex = i;
@@ -156,17 +161,17 @@ export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarCha
       acc.push({ monthLabel: entry.monthLabel as string, startIndex: i, endIndex: i });
     }
     return acc;
-  }, []);
+  }, []), [chartData]);
 
-  const totals = chartData.map(d => bucketEntries.reduce((s, b) => s + (Number(d[b.id]) || 0), 0));
-  const rawMax = Math.max(1, ...totals);
-  const rough = rawMax / 4;
-  const pow = Math.pow(10, Math.floor(Math.log10(rough)));
-  const n = rough / pow;
-  const niceN = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
-  const tickStep = niceN * pow;
-  const niceMax = tickStep * 4;
-  const yTicks = [0, tickStep, tickStep * 2, tickStep * 3, niceMax];
+  const totals = React.useMemo(() => chartData.map(d => bucketEntries.reduce((s, b) => s + (Number(d[b.id]) || 0), 0)), [chartData, bucketEntries]);
+  const rawMax = React.useMemo(() => Math.max(1, ...totals), [totals]);
+  const rough = React.useMemo(() => rawMax / 4, [rawMax]);
+  const pow = React.useMemo(() => Math.pow(10, Math.floor(Math.log10(rough))), [rough]);
+  const n = React.useMemo(() => rough / pow, [rough, pow]);
+  const niceN = React.useMemo(() => n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10, [n]);
+  const tickStep = React.useMemo(() => niceN * pow, [niceN, pow]);
+  const niceMax = React.useMemo(() => tickStep * 4, [tickStep]);
+  const yTicks = React.useMemo(() => [0, tickStep, tickStep * 2, tickStep * 3, niceMax], [tickStep, niceMax]);
 
   const renderMonthDividers = (props: any) => {
     const { offset } = props;
@@ -215,7 +220,7 @@ export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarCha
   const MARGIN_RIGHT = 12;
   const PLOT_LEFT = MARGIN_LEFT + Y_AXIS_WIDTH;
 
-  const renderMonthBar = () => {
+  const renderMonthBar = React.useMemo(() => {
     if (!containerWidth || monthGroups.length === 0) return null;
     const plotWidth = containerWidth - MARGIN_LEFT - MARGIN_RIGHT - Y_AXIS_WIDTH;
     const bandWidth = plotWidth / Math.max(1, chartData.length);
@@ -238,7 +243,7 @@ export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarCha
         })}
       </div>
     );
-  };
+  }, [containerWidth, monthGroups, chartData]);
 
   return (
     <div ref={wrapperRef} className="relative w-full" style={{ height: 384 }}>
@@ -301,7 +306,7 @@ export function WeeklySpendBarChart({ transactions, buckets }: WeeklySpendBarCha
           </BarChart>
         </ResponsiveContainer>
       </div>
-      {renderMonthBar()}
+      {renderMonthBar}
     </div>
   );
-}
+});
