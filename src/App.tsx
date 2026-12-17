@@ -7,6 +7,7 @@ import { useUIStore } from './stores/uiStore';
 import { useFileStore } from './stores/fileStore';
 import { useGroupedDaysStore } from './stores/groupedDaysStore';
 import { Header } from './components/layout/Header';
+import { useAutoCloseOnRouteChange } from './hooks/useAutoCloseOnRouteChange';
 const BucketsPage = lazy(() => import('./pages/BucketsPage').then(m => ({ default: m.BucketsPage })));
 const ColumnMapper = lazy(() => import('./components/upload/ColumnMapper').then(m => ({ default: m.ColumnMapper })));
 const RulesPage = lazy(() => import('./pages/RulesPage').then(m => ({ default: m.RulesPage })));
@@ -69,6 +70,9 @@ function App() {
     });
     return unsubscribe;
   }, [onSignOut, clearAllTransactions, clearBuckets, clearFiles, clearGroupedDays]);
+
+  // Close the import mapper modal when switching tabs or pages
+  useAutoCloseOnRouteChange(showMapper, () => setShowMapper(false));
   
   const addToast = useToastStore(state => state.addToast);
 

@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useBucketStore } from '../stores/bucketStore';
 import { useTransactionStore } from '../stores/transactionStore';
@@ -6,6 +5,7 @@ import { Button } from '../components/shared/Button';
 import { Modal } from '../components/shared/Modal';
 import { EmojiPicker } from '../components/shared/EmojiPicker';
 import { ColorPicker } from '../components/shared/ColorPicker';
+import { useAutoCloseOnRouteChange } from '../hooks/useAutoCloseOnRouteChange';
 import { useToastStore } from '../components/shared/Toast';
 import { ToastMessages } from '../utils/toastMessages';
 import type { Bucket } from '../types';
@@ -22,11 +22,6 @@ export function BucketsPage() {
   const [showBucketModal, setShowBucketModal] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showPresetModal, setShowPresetModal] = useState(false);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowClearConfirm(false); };
-    if (showClearConfirm) window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [showClearConfirm]);
   const [selectedPresetFilter, setSelectedPresetFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -64,6 +59,11 @@ export function BucketsPage() {
   const openCreateModal = () => { resetForm(); setShowBucketModal(true); };
   const handleEdit = (bucket: Bucket) => { setEditingId(bucket.id); setName(bucket.name); setEmoji(bucket.emoji); setColor(bucket.color); setShowBucketModal(true); };
   const closeModal = () => { setShowBucketModal(false); setEditingId(null); resetForm(); };
+
+  // Auto-close modals when switching tabs or pages
+  useAutoCloseOnRouteChange(showBucketModal, closeModal);
+  useAutoCloseOnRouteChange(showPresetModal, () => { setShowPresetModal(false); setSelectedPresetFilter('all'); });
+  useAutoCloseOnRouteChange(showClearConfirm, () => setShowClearConfirm(false));
 
   const handleSave = async () => {
     if (!name.trim()) { addToast({ message: ToastMessages.BUCKET_NAME_REQUIRED, type: 'error' }); return; }
@@ -472,19 +472,13 @@ export function BucketsPage() {
         ))}
       </div>
     </Modal>
-{showClearConfirm && createPortal(
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowClearConfirm(false)}>
-        <div className="bg-white dark:bg-slate-900 rounded-xl p-6 max-w-sm w-full mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">Clear all buckets?</h3>
-          <p className="text-sm text-slate-600 dark:text-white/60 mb-4">This will remove all buckets and reset bucket assignments on transactions.</p>
-          <div className="flex gap-2 justify-end">
-            <Button variant="secondary" onClick={() => setShowClearConfirm(false)}>Cancel</Button>
-            <Button className="bg-rose-600 text-white hover:bg-rose-700" onClick={async () => { await handleClearBuckets(); setShowClearConfirm(false); }}>Clear Buckets</Button>
-          </div>
-        </div>
-      </div>,
-      document.body
-    )}
+    <Modal isOpen={showClearConfirm} onClose={() => setShowClearConfirm(false)} title="Clear all buckets?" size="sm">
+      <p className="text-sm text-slate-600 dark:text-white/60 mb-4">This will remove all buckets and reset bucket assignments on transactions.</p>
+      <div className="flex gap-2 justify-end">
+        <Button variant="secondary" onClick={() => setShowClearConfirm(false)}>Cancel</Button>
+        <Button className="bg-rose-600 text-white hover:bg-rose-700" onClick={async () => { await handleClearBuckets(); setShowClearConfirm(false); }}>Clear Buckets</Button>
+      </div>
+    </Modal>
   </>
 )
 }

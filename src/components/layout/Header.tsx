@@ -1,9 +1,10 @@
 import { Button } from '../shared/Button';
 import { ThemeToggle } from '../shared/ThemeToggle';
+import { HeaderHeightProvider } from './HeaderHeightContext';
 import { useTransactionStore } from '../../stores/transactionStore';
 import { useBucketStore } from '../../stores/bucketStore';
 import { exportToExcel, exportToCSV } from '../../lib/exporter';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 
@@ -38,6 +39,7 @@ export function Header({ currentTab }: HeaderProps) {
   const navigate = useNavigate();
   const now = useClock();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const headerRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -68,9 +70,10 @@ export function Header({ currentTab }: HeaderProps) {
   const dateStr = dateParts.join(' ');
 
   return (
-    <>
+    <HeaderHeightProvider>
       <header
-        className="shrink-0 z-30 px-2 flex items-center justify-between h-12 md:h-[26px] bg-transparent border-b border-black/10 dark:border-white/10"
+        ref={headerRef}
+        className="shrink-0 relative z-50 px-2 flex items-center justify-between h-12 md:h-[26px] bg-transparent border-b border-black/10 dark:border-white/10"
         style={{ fontFamily: macFontFamily }}
       >
         {/* Desktop: full horizontal nav */}
@@ -197,6 +200,6 @@ export function Header({ currentTab }: HeaderProps) {
         </div>,
         document.body
       )}
-    </>
+    </HeaderHeightProvider>
   );
 }

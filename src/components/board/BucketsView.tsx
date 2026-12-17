@@ -20,6 +20,7 @@ import { Button } from '../shared/Button';
 import { Modal } from '../shared/Modal';
 import { EmojiPicker } from '../shared/EmojiPicker';
 import { ColorPicker } from '../shared/ColorPicker';
+import { useAutoCloseOnRouteChange } from '../../hooks/useAutoCloseOnRouteChange';
 import { useToastStore } from '../shared/Toast';
 import { ToastMessages } from '../../utils/toastMessages';
 import { formatCurrency } from '../../lib/dateUtils';
@@ -161,6 +162,10 @@ export function BucketsView({
   };
 
   const [showPresets, setShowPresets] = useState(false);
+
+  // Auto-close modals when switching tabs or pages
+  useAutoCloseOnRouteChange(showBucketModal, closeModal);
+  useAutoCloseOnRouteChange(showPresets, () => setShowPresets(false));
 
   function DroppableBucketCard({ bucket, children }: { bucket: Bucket; children: React.ReactNode }) {
     const { setNodeRef, isOver } = useDroppable({

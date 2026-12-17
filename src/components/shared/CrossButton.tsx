@@ -30,7 +30,7 @@ export function CrossButton({
         className="
         text-[13px]
         leading-none
-        text-black/70
+        text-gray-900 dark:text-white
         opacity-0
         group-hover:opacity-100
         transition-opacity duration-150

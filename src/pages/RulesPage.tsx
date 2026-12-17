@@ -8,6 +8,7 @@ import { useToastStore } from '../components/shared/Toast';
 import { ToastMessages } from '../utils/toastMessages';
 import { DEFAULT_RULE_GROUPS, type RuleGroup } from '../data/rulePresets';
 import { Modal } from '../components/shared/Modal';
+import { useAutoCloseOnRouteChange } from '../hooks/useAutoCloseOnRouteChange';
 
 
 export function RulesPage() {
@@ -21,6 +22,10 @@ export function RulesPage() {
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [showPresetModal, setShowPresetModal] = useState(false);
   const [selectedBucketForRules, setSelectedBucketForRules] = useState<string | null>(null);
+
+  // Auto-close modals when switching tabs or pages
+  useAutoCloseOnRouteChange(showPresetModal, () => setShowPresetModal(false));
+  useAutoCloseOnRouteChange(!!selectedBucketForRules, () => setSelectedBucketForRules(null));
 
   const bucketMap = new Map(buckets.map(b => [b.name.toLowerCase(), b]));
 

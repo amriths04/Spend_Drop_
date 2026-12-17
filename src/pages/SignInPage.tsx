@@ -17,7 +17,7 @@ export function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-indigo-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-indigo-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 px-4" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Icons', 'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
       <div className="max-w-md w-full bg-white/90 dark:bg-slate-900 rounded-2xl p-8 shadow-xl border border-white/20 dark:border-white/10 backdrop-blur-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">SpendDrop</h1>

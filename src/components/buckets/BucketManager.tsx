@@ -6,6 +6,7 @@ import { EmojiPicker } from '../shared/EmojiPicker';
 import { ColorPicker } from '../shared/ColorPicker';
 import { Modal } from '../shared/Modal';
 import { BucketVisual } from '../shared/BucketVisual';
+import { useAutoCloseOnRouteChange } from '../../hooks/useAutoCloseOnRouteChange';
 import { useToastStore } from '../shared/Toast';
 import { ToastMessages } from '../../utils/toastMessages';
 import { formatCurrency } from '../../lib/dateUtils';
@@ -49,6 +50,10 @@ export function BucketManager() {
     setEditingId(null);
     resetForm();
   };
+
+  // Auto-close modals when switching tabs or pages
+  useAutoCloseOnRouteChange(showBucketModal, closeModal);
+  useAutoCloseOnRouteChange(showPresets, () => setShowPresets(false));
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -248,33 +253,25 @@ export function BucketManager() {
         </div>
       </Modal>
 
-      {showPresets && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowPresets(false)}>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b dark:border-gray-700">
-              <h2 className="text-lg font-semibold dark:text-gray-100">Apply Preset</h2>
-              <button onClick={() => setShowPresets(false)} className="text-gray-400 dark:text-gray-300 hover:text-gray-600 dark:hover:text-white text-2xl leading-none">×</button>
+      <Modal isOpen={showPresets} onClose={() => setShowPresets(false)} title="Apply Preset" size="lg">
+        <div className="overflow-y-auto p-4 space-y-3">
+          {presets.map(preset => (
+            <div key={preset.id} className="border rounded-lg p-4 dark:border-gray-700">
+              <h4 className="font-semibold mb-2 dark:text-gray-100">{preset.name}</h4>
+              <div className="flex flex-wrap gap-3 mb-3">
+                {preset.buckets.map(b => (
+                  <BucketVisual
+                    key={b.name}
+                    bucket={{ ...b, id: b.name }}
+                    size="sm"
+                  />
+                ))}
+              </div>
+              <Button size="sm" onClick={() => handleApplyPreset(preset)}>Apply Preset</Button>
             </div>
-            <div className="overflow-y-auto p-4 space-y-3">
-              {presets.map(preset => (
-                <div key={preset.id} className="border rounded-lg p-4 dark:border-gray-700">
-                  <h4 className="font-semibold mb-2 dark:text-gray-100">{preset.name}</h4>
-                  <div className="flex flex-wrap gap-3 mb-3">
-                    {preset.buckets.map(b => (
-                      <BucketVisual
-                        key={b.name}
-                        bucket={{ ...b, id: b.name }}
-                        size="sm"
-                      />
-                    ))}
-                  </div>
-                  <Button size="sm" onClick={() => handleApplyPreset(preset)}>Apply Preset</Button>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

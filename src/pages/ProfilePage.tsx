@@ -13,7 +13,11 @@ export function ProfilePage() {
   const initials = displayName.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:px-6 sm:py-8 min-w-0">
+    <div className="max-w-3xl mx-auto px-4 py-6 sm:px-6 sm:py-8 min-w-0 relative">
+      {/* Background glow effects */}
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/20 hidden sm:block" />
+      <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl dark:bg-indigo-500/10 hidden sm:block" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl dark:bg-purple-500/10 hidden sm:block" />
       <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/[0.80] dark:bg-white/[0.08] backdrop-blur-xl p-5 sm:p-6 w-full min-w-0">
         <h1 className="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Profile</h1>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Modal } from './Modal';
 
 interface PasswordPromptModalProps {
   fileName: string;
@@ -29,12 +30,9 @@ export function PasswordPromptModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onCancel}
-    >
+    <Modal isOpen={true} onClose={onCancel} title="Password Protected" size="sm">
       <div
-        className="bg-white dark:bg-slate-900 border border-blue-200/70 dark:border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-6"
+        className="border border-blue-200/70 dark:border-white/10 rounded-2xl shadow-2xl p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Lock icon */}
@@ -70,7 +68,7 @@ export function PasswordPromptModal({
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white/70 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-300 hover:text-slate-600 dark:hover:text-white transition-colors"
               tabIndex={-1}
             >
               {showPassword ? (
@@ -125,6 +123,6 @@ export function PasswordPromptModal({
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

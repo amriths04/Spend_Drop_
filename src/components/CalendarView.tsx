@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import {
   format, startOfMonth, endOfMonth, startOfWeek, endOfWeek,
   eachDayOfInterval, addMonths, subMonths, isSameMonth, isToday,
@@ -7,6 +6,8 @@ import {
 import { useTransactionStore } from '../stores/transactionStore';
 import { useBucketStore } from '../stores/bucketStore';
 import { useGroupedDaysStore } from '../stores/groupedDaysStore';
+import { Modal } from './shared/Modal';
+import { useAutoCloseOnRouteChange } from '../hooks/useAutoCloseOnRouteChange';
 
 const inrFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
@@ -48,6 +49,8 @@ export function CalendarView() {
     }
   }, [byDate, autoMarkGrouped]);
 
+  useAutoCloseOnRouteChange(!!selected, () => setSelected(null));
+
   const gridDays = useMemo(() => {
     const start = startOfWeek(startOfMonth(month));
     const end = endOfWeek(endOfMonth(month));
@@ -64,7 +67,11 @@ export function CalendarView() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8 min-w-0">
+    <div className="max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8 min-w-0 relative">
+      {/* Background glow effects */}
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/20 hidden sm:block" />
+      <div className="pointer-events-none absolute right-0 top-1/4 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl dark:bg-indigo-500/10 hidden sm:block" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl dark:bg-purple-500/10 hidden sm:block" />
       <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/[0.80] dark:bg-white/[0.08] backdrop-blur-xl p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4 min-w-0">
           <button onClick={() => setMonth(m => subMonths(m, 1))} className="px-3 py-1.5 rounded border border-black/10 dark:border-white/10 text-slate-900 dark:text-white hover:bg-black/5 dark:hover:bg-white/10">‹</button>
@@ -83,8 +90,7 @@ export function CalendarView() {
           ))}
         </div>
 
-        <div className="overflow-x-auto">
-          <div className="min-w-[720px] grid grid-cols-7 gap-1 sm:gap-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
           {gridDays.map(day => {
             const key = format(day, 'yyyy-MM-dd');
             const net = netByDate[key];
@@ -153,38 +159,32 @@ export function CalendarView() {
             );
           })}
         </div>
-        </div>
       </div>
 
-      {selected && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setSelected(null)}>
-          <div className="bg-white dark:bg-slate-900 rounded-xl p-5 max-w-md w-full max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold mb-3 text-slate-900 dark:text-white">{format(selected, 'PPP')}</h3>
-            {selectedTx.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-white/50">No transactions.</p>
-            ) : (
-              <ul className="space-y-2">
-                {selectedTx.map(t => {
-                  const color = t.bucketId ? bucketColorById.get(t.bucketId) : undefined;
-                  const dotColor = color ?? '#9ca3af';
-                  return (
-                    <li key={t.id} className="flex justify-between items-center text-sm">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: dotColor }} />
-                        <span className="truncate min-w-0">{t.description}</span>
-                      </div>
-                      <span className={`tabular-nums ml-2 ${t.credit >= t.debit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                        {t.credit >= t.debit ? '+' : '-'}{fmt(t.credit - t.debit || t.debit - t.credit)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <button onClick={() => setSelected(null)} className="mt-4 px-3 py-1.5 rounded border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/10">Close</button>
-          </div>
-        </div>,
-        document.body
+      {selected && (
+        <Modal isOpen={true} onClose={() => setSelected(null)} title={format(selected, 'PPP')} showClose size="md">
+          {selectedTx.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-white/50">No transactions.</p>
+          ) : (
+            <ul className="space-y-2">
+              {selectedTx.map(t => {
+                const color = t.bucketId ? bucketColorById.get(t.bucketId) : undefined;
+                const dotColor = color ?? '#9ca3af';
+                return (
+                  <li key={t.id} className="flex justify-between items-center text-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: dotColor }} />
+                      <span className="truncate min-w-0 text-slate-900 dark:text-slate-300">{t.description}</span>
+                    </div>
+                    <span className={`tabular-nums ml-2 ${t.credit >= t.debit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                      {t.credit >= t.debit ? '+' : '-'}{fmt(t.credit - t.debit || t.debit - t.credit)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Modal>
       )}
     </div>
   );
